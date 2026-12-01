@@ -159,3 +159,50 @@ describe('POST /mcp/<project_id>', () => {
     expect(response.headers.get('Allow')).toBe('POST');
   });
 });
+
+describe('POST /mcp (account level)', () => {
+  const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} });
+
+  function post(pathname, token) {
+    return SELF.fetch(`https://mcp.testomat.test${pathname}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+        Authorization: `Bearer ${token}`,
+      },
+      body,
+    });
+  }
+
+  it.each(['/mcp', '/mcp/'])('refuses a project token on %s and asks for OAuth', async (pathname) => {
+    const response = await post(pathname, STATIC_TOKEN);
+
+    expect(response.status).toBe(401);
+    expect(response.headers.get('WWW-Authenticate')).toContain(
+      `resource_metadata="https://mcp.testomat.test/.well-known/oauth-protected-resource/mcp"`
+    );
+    expect((await response.json()).error.message).toBe(
+      'Account-level access requires OAuth; project tokens must use /mcp/<project_id>'
+    );
+  });
+
+  it.each(['testomat_project_token', 'tstmt_project_token'])(
+    'refuses the static token %s without routing it to the oauth provider',
+    async (token) => {
+      const response = await post('/mcp', token);
+
+      expect(response.status).toBe(401);
+      expect(response.headers.get('WWW-Authenticate')).toContain('resource_metadata=');
+    }
+  );
+
+  it('rejects a non-post with 405', async () => {
+    const response = await SELF.fetch('https://mcp.testomat.test/mcp', {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${STATIC_TOKEN}` },
+    });
+
+    expect(response.status).toBe(405);
+  });
+});
