@@ -8,6 +8,8 @@ import { decodePathParameter } from '../../src/core/path-segment.js';
 import pkg from '../../package.json';
 
 const PROJECT_PATH = /^\/mcp\/([^/]+)\/?$/;
+// Account-level endpoint: OAuth grants only, the project is chosen per tool call.
+const ACCOUNT_PATH = /^\/mcp\/?$/;
 const BEARER = /^Bearer\s+(.+)$/i;
 const STATIC_TOKEN_PREFIXES = ['testomat_', 'tstmt_'];
 const REAUTH_CODES = ['token_invalid', 'authorization_missing'];
@@ -27,14 +29,20 @@ export class McpHandler extends WorkerEntrypoint {
     return match ? decodePathParameter(match[1], 'Project ID') : '';
   }
 
+  static isAccountLevel(pathname) {
+    return ACCOUNT_PATH.test(pathname);
+  }
+
   async fetch(request) {
     if (request.method !== 'POST') {
       return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'POST' } });
     }
 
-    const projectId = McpHandler.projectId(new URL(request.url).pathname);
-    if (!projectId) {
-      return this.#jsonRpcError(404, -32601, 'Expected POST /mcp/<project_id>');
+    const pathname = new URL(request.url).pathname;
+    const projectId = McpHandler.projectId(pathname);
+    const accountLevel = McpHandler.isAccountLevel(pathname);
+    if (!projectId && !accountLevel) {
+      return this.#jsonRpcError(404, -32601, 'Expected POST /mcp or /mcp/<project_id>');
     }
 
     const token = this.#token(request);
@@ -42,7 +50,16 @@ export class McpHandler extends WorkerEntrypoint {
       return this.#unauthorized(request, 'Missing Testomat.io token');
     }
 
-    const response = await this.#dispatch(request, projectId, token);
+    // Only OAuth grants carry a general token; a static project token is bound to one project.
+    const multiProject = Boolean(this.ctx?.props?.testomatioToken);
+    if (accountLevel && !multiProject) {
+      return this.#unauthorized(
+        request,
+        'Account-level access requires OAuth; project tokens must use /mcp/<project_id>'
+      );
+    }
+
+    const response = await this.#dispatch(request, projectId, token, { multiProject });
     return this.#mapRevokedToken(request, response);
   }
 
@@ -50,12 +67,13 @@ export class McpHandler extends WorkerEntrypoint {
     return this.ctx?.props?.testomatioToken || McpHandler.bearerToken(request);
   }
 
-  async #dispatch(request, projectId, token) {
+  async #dispatch(request, projectId, token, { multiProject = false } = {}) {
     const { baseUrl } = loadServerConfig({}, this.env);
     const server = createMcpServer({
       token,
       projectId,
       baseUrl,
+      multiProject,
       logger: createLogger(this.env.LOG_LEVEL || 'info'),
       version: pkg.version,
       jsonSchemaValidator: new CfWorkerJsonSchemaValidator(),
@@ -111,7 +129,9 @@ export class McpHandler extends WorkerEntrypoint {
 
   #unauthorized(request, description) {
     const url = new URL(request.url);
-    const resourceMetadata = `${url.origin}/.well-known/oauth-protected-resource${url.pathname}`;
+    // `/mcp/` and `/mcp` name the same resource; metadata is published for the canonical path.
+    const resourcePath = url.pathname.replace(/\/+$/, '') || '/';
+    const resourceMetadata = `${url.origin}/.well-known/oauth-protected-resource${resourcePath}`;
 
     return this.#jsonRpcError(401, -32001, description, {
       'WWW-Authenticate': `Bearer realm="OAuth", resource_metadata="${resourceMetadata}", error="invalid_token", error_description="${description}"`,

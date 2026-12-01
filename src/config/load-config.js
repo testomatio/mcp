@@ -40,6 +40,13 @@ export function loadServerConfig(argvOptions = {}, env = process.env) {
   };
 }
 
+// General (account-level) tokens are minted with the `testomat_` prefix; project
+// tokens use `tstmt_`. A general token reaches every project the user belongs to,
+// so the project is picked per tool call instead of at startup.
+export function isGeneralToken(token) {
+  return typeof token === 'string' && token.startsWith('testomat_');
+}
+
 export function loadConfig(argvOptions = {}, env = process.env) {
   const token = normalizeString(
     argvOptions.token || env.TESTOMATIO_PROJECT_TOKEN || env.TESTOMATIO_API_TOKEN
@@ -48,6 +55,7 @@ export function loadConfig(argvOptions = {}, env = process.env) {
   const baseUrl = resolveBaseUrl(argvOptions, env);
   const rawToolsProfile = normalizeString(argvOptions.tools || env.TESTOMATIO_TOOLS).toLowerCase();
   const toolsProfile = rawToolsProfile || DEFAULT_PROFILE;
+  const multiProject = isGeneralToken(token);
 
   if (!token) {
     throw new ConfigurationError(
@@ -55,7 +63,7 @@ export function loadConfig(argvOptions = {}, env = process.env) {
     );
   }
 
-  if (!projectId) {
+  if (!projectId && !multiProject) {
     throw new ConfigurationError(
       'Project ID is required. Use --project <project_id> or set TESTOMATIO_PROJECT_ID'
     );
@@ -72,5 +80,6 @@ export function loadConfig(argvOptions = {}, env = process.env) {
     projectId,
     baseUrl,
     toolsProfile,
+    multiProject,
   };
 }

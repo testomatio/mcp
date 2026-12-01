@@ -48,6 +48,16 @@ describe('protected resource metadata', () => {
       authorization_servers: ['https://mcp.testomat.test'],
     });
   });
+
+  it('is served for the account-level endpoint', async () => {
+    const response = await SELF.fetch('https://mcp.testomat.test/.well-known/oauth-protected-resource/mcp');
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      resource: 'https://mcp.testomat.test/mcp',
+      authorization_servers: ['https://mcp.testomat.test'],
+    });
+  });
 });
 
 describe('oauth authorize', () => {
@@ -72,6 +82,19 @@ describe('oauth authorize', () => {
     const stored = JSON.parse(await env.OAUTH_KV.get(`mcp_auth_request:${state}`));
     expect(stored.clientId).toBe(client.client_id);
     expect(stored.redirectUri).toBe(CLIENT_REDIRECT);
+    expect(location.searchParams.get('project')).toBe('demo-project');
+  });
+
+  it('authorizes every project at once for the account-level resource', async () => {
+    const client = await registerClient();
+    const response = await startAuthorization(client.client_id, 'https://mcp.testomat.test/mcp');
+
+    expect(response.status).toBe(302);
+
+    const location = new URL(response.headers.get('Location'));
+    expect(location.pathname).toBe('/mcp/authorize');
+    expect(location.searchParams.get('state')).toMatch(/^[0-9a-f]{32}$/);
+    expect(location.searchParams.has('project')).toBe(false);
   });
 
   it.each([

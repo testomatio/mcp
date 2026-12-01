@@ -3,7 +3,8 @@ import { loadServerConfig } from '../../src/config/load-config.js';
 import { decodePathParameter } from '../../src/core/path-segment.js';
 
 const AUTH_REQUEST_TTL_SECONDS = 600;
-const RESOURCE_PATH = /^\/mcp\/([^/]+)\/?$/;
+// `/mcp` authorizes every project of the user (account-level), `/mcp/<project_id>` one project.
+const RESOURCE_PATH = /^\/mcp(?:\/([^/]+))?\/?$/;
 
 export class TestomatioAuthHandler extends WorkerEntrypoint {
   async fetch(request) {
@@ -34,8 +35,8 @@ export class TestomatioAuthHandler extends WorkerEntrypoint {
 
     const client = await this.env.OAUTH_PROVIDER.lookupClient(oauthReqInfo.clientId).catch(() => null);
     const project = this.#projectFromResource(oauthReqInfo.resource, request);
-    if (!project) {
-      return new Response('Authorization resource must identify one project on this server', {
+    if (project === null) {
+      return new Response('Authorization resource must be this server (/mcp or /mcp/<project_id>)', {
         status: 400,
       });
     }
@@ -48,7 +49,9 @@ export class TestomatioAuthHandler extends WorkerEntrypoint {
       redirect.searchParams.set('client_name', client.clientName);
     }
 
-    redirect.searchParams.set('project', project);
+    if (project) {
+      redirect.searchParams.set('project', project);
+    }
 
     return Response.redirect(redirect.toString(), 302);
   }
@@ -120,22 +123,35 @@ export class TestomatioAuthHandler extends WorkerEntrypoint {
     return crypto.randomUUID().replace(/-/g, '');
   }
 
+  /**
+   * Project named by the RFC 8707 `resource`: '' for the account-level `/mcp`,
+   * null when the resource is missing or not this server.
+   */
   #projectFromResource(resource, request) {
     if (!resource || Array.isArray(resource)) {
-      return '';
+      return null;
     }
 
     try {
       const resourceUrl = new URL(String(resource));
       const requestUrl = new URL(request.url);
       if (resourceUrl.origin !== requestUrl.origin || resourceUrl.search || resourceUrl.hash) {
-        return '';
+        return null;
       }
 
       const match = RESOURCE_PATH.exec(resourceUrl.pathname);
-      return match ? decodePathParameter(match[1], 'Project ID') : '';
+      if (!match) {
+        return null;
+      }
+
+      if (!match[1]) {
+        return '';
+      }
+
+      // A project segment that decodes to nothing (unsafe path) is not an account-level resource.
+      return decodePathParameter(match[1], 'Project ID') || null;
     } catch {
-      return '';
+      return null;
     }
   }
 }

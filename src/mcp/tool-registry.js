@@ -66,6 +66,7 @@ export class ToolRegistry {
         this.asText({
           status: 'ok',
           projectId: this.config.projectId,
+          multiProject: Boolean(this.config.multiProject),
           baseUrl: this.config.baseUrl,
           apiVersion: 'v2',
         }),
