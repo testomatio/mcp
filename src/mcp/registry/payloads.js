@@ -243,6 +243,7 @@ export const payloadMethods = {
   buildTestrunPayload({
     run_id: runId,
     test_id: testId,
+    suite_id: suiteId,
     status,
     message,
     run_time: runTime,
@@ -253,6 +254,7 @@ export const payloadMethods = {
     return {
       run_id: runId,
       test_id: testId,
+      suite_id: suiteId,
       status,
       message,
       run_time: runTime,

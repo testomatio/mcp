@@ -15,7 +15,7 @@ export const TESTRUNS_TOOL_SPEC = {
   commands: {
     list: 'List testruns (rich filters: filter_status, filter_kind, tags, labels, envs, rungroups, defects, ...)',
     get: 'Get testrun by ID',
-    create: 'Create testrun in a run (run_id required)',
+    create: 'Create testrun in a run (run_id required). Without test_id it creates a note (run-only testrun, test_id: null) titled by test_title; add suite_id to place the note in a specific suite',
     update: 'Update testrun by ID',
     delete: 'Delete testrun by ID',
     issues_list: 'List linked issues for a testrun',
@@ -36,6 +36,11 @@ export const TESTRUNS_TOOL_SPEC = {
       description: 'list: filter by run; create/update: the run the testrun belongs to',
     },
     test_id: { commands: ['create', 'update'], type: 'string' },
+    suite_id: {
+      commands: ['create', 'update'],
+      type: 'string',
+      description: 'Optional suite public UID to place a note (testrun without a test) into. create: ignored when test_id is given; update: rejected (422) if the testrun already has a test',
+    },
     test_ids: { commands: ['list'], ...arrayOrString },
     sort: {
       commands: ['list'],
