@@ -723,7 +723,7 @@ exports[`tools/list > returns the full tool catalog 1`] = `
             "type": "boolean",
           },
           "command": {
-            "description": "CLI-style operation to perform. list: List testruns (rich filters: filter_status, filter_kind, tags, labels, envs, rungroups, defects, ...) | get: Get testrun by ID | create: Create testrun in a run (run_id required) | update: Update testrun by ID | delete: Delete testrun by ID | issues_list: List linked issues for a testrun | issues_link: Link issue to a testrun (url or jira_id) | issues_unlink: Unlink issue from a testrun | attachments_list: List attachments for a testrun | attachments_upload: Upload one attachment to a testrun | attachments_delete: Delete attachment from a testrun",
+            "description": "CLI-style operation to perform. list: List testruns (rich filters: filter_status, filter_kind, tags, labels, envs, rungroups, defects, ...) | get: Get testrun by ID | create: Create testrun in a run (run_id required). Without test_id it creates a note (run-only testrun, test_id: null) titled by test_title; add suite_id to place the note in a specific suite | update: Update testrun by ID | delete: Delete testrun by ID | issues_list: List linked issues for a testrun | issues_link: Link issue to a testrun (url or jira_id) | issues_unlink: Unlink issue from a testrun | attachments_list: List attachments for a testrun | attachments_upload: Upload one attachment to a testrun | attachments_delete: Delete attachment from a testrun",
             "enum": [
               "list",
               "get",
@@ -913,6 +913,10 @@ exports[`tools/list > returns the full tool catalog 1`] = `
               "skipped",
               "pending",
             ],
+            "type": "string",
+          },
+          "suite_id": {
+            "description": "(create|update) Optional suite public UID to place a note (testrun without a test) into. create: ignored when test_id is given; update: rejected (422) if the testrun already has a test",
             "type": "string",
           },
           "tags": {

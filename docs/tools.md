@@ -329,7 +329,7 @@ Manage individual test runs (result records inside a run). `/api/v2/{project_id}
 |---------|-------------|------------------------|
 | `list` | List testruns (rich filters) | — |
 | `get` | Get testrun by ID | `testrun_id` |
-| `create` | Create testrun in a run | `run_id` |
+| `create` | Create testrun in a run. Without `test_id` it creates a note (testrun with `test_id: null`); `suite_id` optionally places it in a suite | `run_id` |
 | `update` | Update testrun | `testrun_id` |
 | `delete` | Delete testrun | `testrun_id` |
 | `issues_list` / `issues_link` / `issues_unlink` | Scoped issue operations | as on `tests` (with `testrun_id`) |
@@ -342,6 +342,7 @@ Manage individual test runs (result records inside a run). `/api/v2/{project_id}
 | testrun_id | integer | get, update, delete, issues_*, attachments_* | TestRun ID |
 | run_id | string | list, create, update | list: filter by run; create/update: the owning run |
 | test_id | string | create, update | Test reference |
+| suite_id | string | create, update | Optional suite to place a note (testrun without a test) into. Ignored on create when `test_id` is given; on update rejected (422) if the testrun already has a test |
 | test_ids | string \| string[] | list | Filter by tests |
 | sort | string | list | `created_at`, `suite`, `testcase`, or `failure`. Default order is oldest-first — use `created_at` with `order=desc` for the most recent executions |
 | order | string | list | `asc` (default) or `desc` |
