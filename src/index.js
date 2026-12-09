@@ -1,5 +1,5 @@
 import { TestomatioApiClient } from './api/testomatio-client.js';
-import { loadConfig } from './config/load-config.js';
+import { isGeneralToken, loadConfig } from './config/load-config.js';
 import { ConfigurationError } from './core/errors.js';
 import { createLogger } from './core/logger.js';
 import { TestomatioMCPServer } from './mcp/server.js';
@@ -8,6 +8,7 @@ import { backendSlimQuery, slimList, withListOptions } from './mcp/list-projecti
 import { selectTools } from './mcp/tool-profiles.js';
 import { ENTITY_COMMANDS } from './mcp/entity-commands.js';
 import { buildEntityTool } from './mcp/definitions/entity-tool.js';
+import { PROJECT_AGNOSTIC_TOOLS, resolveProjectArgs, withProjectParam } from './mcp/multi-project.js';
 import {
   ANALYTICS_STATS_TQL_INPUT_DESCRIPTION,
   ANALYTICS_STATS_TQL_REFERENCE,
@@ -30,6 +31,10 @@ export {
   backendSlimQuery,
   withListOptions,
   selectTools,
+  isGeneralToken,
+  withProjectParam,
+  resolveProjectArgs,
+  PROJECT_AGNOSTIC_TOOLS,
 };
 
 export function createApplication(argvOptions = {}, serverOptions = {}) {
