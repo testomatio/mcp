@@ -1,6 +1,7 @@
 import { SYSTEM_TOOLS } from './definitions/system.js';
 import { PROJECT_TOOLS } from './definitions/projects.js';
 import { TESTS_TOOL, TESTS_TOOL_SPEC } from './definitions/tests.js';
+import { EXAMPLES_TOOL, EXAMPLES_TOOL_SPEC } from './definitions/examples.js';
 import { SUITES_TOOL, SUITES_TOOL_SPEC } from './definitions/suites.js';
 import { RUNS_TOOL, RUNS_TOOL_SPEC } from './definitions/runs.js';
 import { TESTRUNS_TOOL, TESTRUNS_TOOL_SPEC } from './definitions/testruns.js';
@@ -19,6 +20,7 @@ export const TOOL_DEFINITIONS = [
   ...SYSTEM_TOOLS,
   ...PROJECT_TOOLS,
   TESTS_TOOL,
+  EXAMPLES_TOOL,
   SUITES_TOOL,
   RUNS_TOOL,
   TESTRUNS_TOOL,
@@ -37,6 +39,7 @@ export const TOOL_DEFINITIONS = [
 // Specs behind the entity tools; tool-profiles rebuilds profiled tools from them.
 export const ENTITY_TOOL_SPECS = [
   TESTS_TOOL_SPEC,
+  EXAMPLES_TOOL_SPEC,
   SUITES_TOOL_SPEC,
   RUNS_TOOL_SPEC,
   TESTRUNS_TOOL_SPEC,
