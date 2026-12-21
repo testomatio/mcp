@@ -85,6 +85,7 @@ export const TESTS_TOOL_SPEC = {
     examples: {
       commands: ['create'],
       type: 'array',
+      maxItems: 100,
       items: {
         type: 'object',
         properties: {
@@ -95,7 +96,7 @@ export const TESTS_TOOL_SPEC = {
         additionalProperties: false,
       },
       description:
-        'Example rows to create with the test, requires `examples_headers` (pass [] to create headers without rows). `data` values are positional to examples_headers; pass "" for an empty value. Rows with empty data or more values than headers are skipped. To change rows of an existing test use the examples tool. Not allowed in BDD (Gherkin) projects',
+        'Example rows to create with the test, requires `examples_headers` (pass [] to create headers without rows). Up to 100 rows: more are rejected and no test is created, so add further rows with the examples tool. `data` values are positional to examples_headers; pass "" for an empty value. Rows with empty data or more values than headers are skipped. To change rows of an existing test use the examples tool. Not allowed in BDD (Gherkin) projects',
     },
     link: linkActionParam(['create', 'update']),
     tql: { commands: ['list'], type: 'string', description: TESTS_TQL_INPUT_DESCRIPTION },

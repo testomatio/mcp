@@ -92,7 +92,7 @@ exports[`tools/list > returns the full tool catalog 1`] = `
             "type": "string",
           },
           "examples": {
-            "description": "(create) Example rows to create with the test, requires \`examples_headers\` (pass [] to create headers without rows). \`data\` values are positional to examples_headers; pass "" for an empty value. Rows with empty data or more values than headers are skipped. To change rows of an existing test use the examples tool. Not allowed in BDD (Gherkin) projects",
+            "description": "(create) Example rows to create with the test, requires \`examples_headers\` (pass [] to create headers without rows). Up to 100 rows: more are rejected and no test is created, so add further rows with the examples tool. \`data\` values are positional to examples_headers; pass "" for an empty value. Rows with empty data or more values than headers are skipped. To change rows of an existing test use the examples tool. Not allowed in BDD (Gherkin) projects",
             "items": {
               "additionalProperties": false,
               "properties": {
@@ -111,6 +111,7 @@ exports[`tools/list > returns the full tool catalog 1`] = `
               ],
               "type": "object",
             },
+            "maxItems": 100,
             "type": "array",
           },
           "examples_headers": {

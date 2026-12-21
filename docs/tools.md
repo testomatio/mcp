@@ -153,7 +153,7 @@ Manage tests. `/api/v2/{project_id}/tests`
 | sync | boolean | update | Sync flags |
 | with_examples | boolean | get | Include parameters of a parametrized test: `examples_headers` (parameter names), up to 100 rows in `examples` (each row is `{ id, title, data }`, `data` values are positional to `examples_headers`) and `examples_truncated` (true when more rows exist; read all rows with the [examples](#examples) tool) |
 | examples_headers | string[] | create, update | Parameter names. On `create`, applied only together with `examples`. On `update`, replaces the parameter names without changing existing rows. Not allowed in BDD (Gherkin) projects |
-| examples | object[] | create | Rows `{ title, data }` to create with the test, requires `examples_headers` (`[]` creates headers without rows). Rows with empty `data` or more values than headers are skipped. Not allowed in BDD (Gherkin) projects |
+| examples | object[] | create | Rows `{ title, data }` to create with the test, requires `examples_headers` (`[]` creates headers without rows). Up to 100 rows per request; more are rejected and no test is created. Rows with empty `data` or more values than headers are skipped. Not allowed in BDD (Gherkin) projects |
 | link | array | create, update | Link actions, see [Link Parameter Structure](#link-parameter-structure) |
 | tql | string | list | TQL filter for tests. Examples: `priority == 'high'`, `state == 'automated'`, `suite % 'Checkout'` |
 | markdown | string | bulk_upsert | Markdown document in the testomat.io classical tests format: suite blocks (`<!-- suite ... -->`) containing test blocks (`<!-- test ... -->`), each followed by a title heading and a description |
