@@ -27,6 +27,7 @@ Every entity is exposed as **one CLI-style tool** named after the entity (`tests
 - [System Tools](#system-tools)
 - [Project Tools](#project-tools)
 - [tests](#tests)
+- [examples](#examples)
 - [suites](#suites)
 - [runs](#runs)
 - [testruns](#testruns)
@@ -150,7 +151,9 @@ Manage tests. `/api/v2/{project_id}/tests`
 | code | string | create, update | Test code |
 | state | string | create, update | `manual`, `detached`, `automated` |
 | sync | boolean | update | Sync flags |
-| with_examples | boolean | get | Include up to 100 example rows of a parametrized test in `examples`; each row is `{ title, data }`, where `title` is the Gherkin Examples block name and `data` is the list of parameter values |
+| with_examples | boolean | get | Include parameters of a parametrized test: `examples_headers` (parameter names), up to 100 rows in `examples` (each row is `{ id, title, data }`, `data` values are positional to `examples_headers`) and `examples_truncated` (true when more rows exist; read all rows with the [examples](#examples) tool) |
+| examples_headers | string[] | create, update | Parameter names. On `create`, applied only together with `examples`. On `update`, replaces the parameter names without changing existing rows. Not allowed in BDD (Gherkin) projects |
+| examples | object[] | create | Rows `{ title, data }` to create with the test, requires `examples_headers` (`[]` creates headers without rows). Up to 100 rows per request; more are rejected and no test is created. Rows with empty `data` or more values than headers are skipped. Not allowed in BDD (Gherkin) projects |
 | link | array | create, update | Link actions, see [Link Parameter Structure](#link-parameter-structure) |
 | tql | string | list | TQL filter for tests. Examples: `priority == 'high'`, `state == 'automated'`, `suite % 'Checkout'` |
 | markdown | string | bulk_upsert | Markdown document in the testomat.io classical tests format: suite blocks (`<!-- suite ... -->`) containing test blocks (`<!-- test ... -->`), each followed by a title heading and a description |
@@ -217,6 +220,66 @@ Manage tests. `/api/v2/{project_id}/tests`
 **Bulk upsert semantics:** tests with an `id: @T...` in their metadata are updated, tests without an id are created. Suites are resolved by `id: @S...` or title, and created when missing (`create_missing_suites`). Limits are 100 tests and 25 suites per call; documents are sent to the backend in batches of 50. `tags`/`labels` from the markdown are parsed but not applied — the bulk endpoint does not support them; affected calls return a `warnings` list. Per-test failures do not stop the batch: the response contains `stats` (suites created/reused, tests created/updated, errors), `created`/`updated` lists, per-test `errors`, and `warnings`. With `dry_run: true` the document is only parsed and the planned actions reported.
 
 **API Endpoint:** `POST /api/v2/{project_id}/tests/bulk`
+
+**Parametrized tests:** a test keeps its parameter names in `examples_headers` and its rows in `examples`; row `data` values are positional to the headers. Create both at once with `create`; afterwards change headers with `update` and rows with the [examples](#examples) tool. Changing headers never rewrites rows, so after removing or reordering headers fix the rows too.
+
+```json
+{
+  "name": "tests",
+  "arguments": {
+    "command": "create",
+    "title": "Login with ${login}",
+    "suite_id": "123",
+    "examples_headers": ["login", "password"],
+    "examples": [{ "data": ["admin", "123"] }, { "data": ["guest", ""] }]
+  }
+}
+```
+
+---
+
+## examples
+
+Manage example rows of a parametrized test. `/api/v2/{project_id}/tests/{test_id}/examples`
+
+Row `data` values are positional to the test parameter headers (`examples_headers`, read with `tests get` + `with_examples`, changed with `tests update`). Rows of BDD (Gherkin) projects are read-only here: they are managed via the Examples table in the test description.
+
+**Commands:**
+
+| Command | Description | Runtime-required params |
+|---------|-------------|------------------------|
+| `list` | List example rows of a test | `test_id` |
+| `get` | Get example row by ID | `test_id`, `example_id` |
+| `create` | Add example row | `test_id`, `data` |
+| `update` | Update example row in place; `data` replaces the whole row | `test_id`, `example_id` |
+| `delete` | Delete example row (test runs keep their results) | `test_id`, `example_id` |
+| `clear` | Clear test parametrization: delete all rows and reset headers | `test_id` |
+
+**Parameters:**
+
+| Name | Type | Commands | Description |
+|------|------|----------|-------------|
+| test_id | string | all | Test ID |
+| example_id | integer | get, update, delete | Example row ID |
+| title | string | create, update | Row title |
+| data | string[] | create, update | Parameter values in the order of the headers; not more values than headers. Pass all values on update, not only changed ones; pass `""` for an empty value |
+| branch | string | all | Branch slug, see [Branch Scoping](#branch-scoping) |
+| page / per_page | integer | list | Pagination |
+
+**Examples:**
+```json
+{
+  "name": "examples",
+  "arguments": { "command": "update", "test_id": "be779025", "example_id": 42, "data": ["admin", "456"] }
+}
+```
+
+```json
+{
+  "name": "examples",
+  "arguments": { "command": "clear", "test_id": "be779025" }
+}
+```
 
 ---
 
@@ -587,10 +650,11 @@ Manage project branches. Requires the branches feature (enterprise plan). `/api/
 
 ### Branch Scoping
 
-The `tests`, `suites`, and `runs` tools accept an optional `branch` parameter (branch slug) on their CRUD commands.
+The `tests`, `examples`, `suites`, and `runs` tools accept an optional `branch` parameter (branch slug) on their CRUD commands.
 Omit it (or pass `main`) to operate on the main branch.
 
 - For **tests** and **suites**: a matching branch-local record is used when it exists, falling back to main; updating or deleting a main-only record creates an isolated branch-local copy rather than mutating main.
+- For **examples**: changing rows of a main-only test first copies the test with its rows into the branch. The copied rows get new IDs, so use the IDs returned within the branch afterwards.
 - For **runs**: creating a run under a branch tags it with that branch (it is then only visible/reachable when the same `branch` is passed again), but updating or deleting an existing run always applies directly to whatever record was found — it is never forked.
 
 ```json

@@ -73,7 +73,30 @@ export const TESTS_TOOL_SPEC = {
       commands: ['get'],
       type: 'boolean',
       description:
-        'Include up to 100 example rows of a parametrized test in `examples`; each row is { title, data }, where title is the Gherkin Examples block name and data is the list of parameter values',
+        'Include parameters of a parametrized test: `examples_headers` (parameter names), up to 100 rows in `examples` (each row is { id, title, data }, data values are positional to examples_headers) and `examples_truncated` (true when more rows exist; read all rows with the examples tool)',
+    },
+    examples_headers: {
+      commands: ['create', 'update'],
+      type: 'array',
+      items: { type: 'string' },
+      description:
+        'Parameter names of a parametrized test. On create, applied only together with `examples`. On update, replaces the parameter names without changing existing rows: row values are positional, so after removing or reordering headers fix the rows with the examples tool. Not allowed in BDD (Gherkin) projects',
+    },
+    examples: {
+      commands: ['create'],
+      type: 'array',
+      maxItems: 100,
+      items: {
+        type: 'object',
+        properties: {
+          title: { type: 'string' },
+          data: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['data'],
+        additionalProperties: false,
+      },
+      description:
+        'Example rows to create with the test, requires `examples_headers` (pass [] to create headers without rows). Up to 100 rows: more are rejected and no test is created, so add further rows with the examples tool. `data` values are positional to examples_headers; pass "" for an empty value. Rows with empty data or more values than headers are skipped. To change rows of an existing test use the examples tool. Not allowed in BDD (Gherkin) projects',
     },
     link: linkActionParam(['create', 'update']),
     tql: { commands: ['list'], type: 'string', description: TESTS_TQL_INPUT_DESCRIPTION },

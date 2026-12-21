@@ -91,6 +91,36 @@ exports[`tools/list > returns the full tool catalog 1`] = `
             "description": "(create|update)",
             "type": "string",
           },
+          "examples": {
+            "description": "(create) Example rows to create with the test, requires \`examples_headers\` (pass [] to create headers without rows). Up to 100 rows: more are rejected and no test is created, so add further rows with the examples tool. \`data\` values are positional to examples_headers; pass "" for an empty value. Rows with empty data or more values than headers are skipped. To change rows of an existing test use the examples tool. Not allowed in BDD (Gherkin) projects",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "data": {
+                  "items": {
+                    "type": "string",
+                  },
+                  "type": "array",
+                },
+                "title": {
+                  "type": "string",
+                },
+              },
+              "required": [
+                "data",
+              ],
+              "type": "object",
+            },
+            "maxItems": 100,
+            "type": "array",
+          },
+          "examples_headers": {
+            "description": "(create|update) Parameter names of a parametrized test. On create, applied only together with \`examples\`. On update, replaces the parameter names without changing existing rows: row values are positional, so after removing or reordering headers fix the rows with the examples tool. Not allowed in BDD (Gherkin) projects",
+            "items": {
+              "type": "string",
+            },
+            "type": "array",
+          },
           "fields": {
             "description": "(attachments_list) Fields to keep per item (e.g. ["id","title","status","message"]). Ignored when verbose is true.",
             "items": {
@@ -249,7 +279,7 @@ exports[`tools/list > returns the full tool catalog 1`] = `
             "type": "boolean",
           },
           "with_examples": {
-            "description": "(get) Include up to 100 example rows of a parametrized test in \`examples\`; each row is { title, data }, where title is the Gherkin Examples block name and data is the list of parameter values",
+            "description": "(get) Include parameters of a parametrized test: \`examples_headers\` (parameter names), up to 100 rows in \`examples\` (each row is { id, title, data }, data values are positional to examples_headers) and \`examples_truncated\` (true when more rows exist; read all rows with the examples tool)",
             "type": "boolean",
           },
         },
@@ -259,6 +289,85 @@ exports[`tools/list > returns the full tool catalog 1`] = `
         "type": "object",
       },
       "name": "tests",
+    },
+    {
+      "description": "Manage example rows of a parametrized test (/api/v2/{project_id}/tests/{test_id}/examples). Each row has \`data\`: parameter values positional to the test parameter headers (\`examples_headers\`, read them with tests get + with_examples, change them with tests update). Rows of BDD (Gherkin) projects are read-only: they are managed via the Examples table in the test description. With \`branch\`, changing rows of a main-only test first copies the test with its rows into the branch; the copied rows get new IDs, so use the IDs returned within the branch afterwards. CLI-style: pass "command" plus the params it needs; each param description lists the commands it applies to.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "branch": {
+            "description": "(list|get|create|update|delete|clear) Branch slug to scope the request to (omit or main for the main branch). For tests and suites, a branch-local record is used when it exists, falling back to main; updating/deleting a main-only record forks an isolated copy into the branch. Runs are tagged with the branch (only reachable with the same branch afterwards). Requires the branches feature.",
+            "type": "string",
+          },
+          "command": {
+            "description": "CLI-style operation to perform. list: List example rows of a test | get: Get example row by ID | create: Add example row to a test (data required) | update: Update example row in place: data replaces the whole row | delete: Delete example row (test runs keep their results) | clear: Clear test parametrization: delete all rows and reset parameter headers",
+            "enum": [
+              "list",
+              "get",
+              "create",
+              "update",
+              "delete",
+              "clear",
+            ],
+            "type": "string",
+          },
+          "count": {
+            "description": "(list) Return only metadata with total counts instead of the entity list. Pair with group_by for an aggregated breakdown.",
+            "type": "boolean",
+          },
+          "data": {
+            "description": "(create|update) Parameter values of the row in the order of the test parameter headers; must not have more values than headers. Replaces the whole row on update, so pass all values, not only changed ones. To leave a parameter empty, pass "" at its position: omitting a value shifts the following values to the wrong parameters.",
+            "items": {
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "example_id": {
+            "description": "(get|update|delete) Example row ID",
+            "type": "integer",
+          },
+          "fields": {
+            "description": "(list) Fields to keep per item (e.g. ["id","title","status","message"]). Ignored when verbose is true.",
+            "items": {
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "group_by": {
+            "description": "(list) Aggregate counts by this field, e.g. status, state, priority, created_by (use with count=true). The backend validates supported fields per resource. For created_by, counts are keyed by user email, not ID.",
+            "type": "string",
+          },
+          "page": {
+            "description": "(list)",
+            "minimum": 1,
+            "type": "integer",
+          },
+          "per_page": {
+            "description": "(list)",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+          },
+          "test_id": {
+            "description": "(list|get|create|update|delete|clear) Test ID",
+            "type": "string",
+          },
+          "title": {
+            "description": "(create|update) Row title",
+            "type": "string",
+          },
+          "verbose": {
+            "default": false,
+            "description": "(list) Return full response bodies. Default strips entity-specific heavy fields and null values; set true when you need those.",
+            "type": "boolean",
+          },
+        },
+        "required": [
+          "command",
+        ],
+        "type": "object",
+      },
+      "name": "examples",
     },
     {
       "description": "Manage suites as tree (/api/v2/{project_id}/suites) CLI-style: pass "command" plus the params it needs; each param description lists the commands it applies to.",
