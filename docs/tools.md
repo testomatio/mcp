@@ -20,10 +20,12 @@ Every entity is exposed as **one CLI-style tool** named after the entity (`tests
 - An unknown or missing `command` returns an error listing the valid commands for the tool.
 - Command-specific required params are validated at runtime with descriptive errors (a flat JSON schema cannot express per-command `required`).
 - Command-less singleton tools (`system_ping`, `tql_help`, `project_info`) take no arguments.
+- In multi-project mode every project-scoped tool additionally accepts `project_id` — see [Multi-Project Mode](#multi-project-mode).
 
 ## Table of Contents
 
 - [Tool Surface Profiles](#tool-surface-profiles)
+- [Multi-Project Mode](#multi-project-mode)
 - [System Tools](#system-tools)
 - [Project Tools](#project-tools)
 - [tests](#tests)
@@ -63,6 +65,29 @@ Values are case-insensitive; an unknown value prevents the server from starting.
 
 ---
 
+## Multi-Project Mode
+
+A project token (`tstmt_…`) is bound to one project, and the server is started with that project (`--project`). A **general token** (`testomat_…`) reaches every project the user belongs to; in that case the server runs in multi-project mode and the project is chosen per call:
+
+- Every project-scoped tool gets an optional `project_id` parameter (public id or slug). It applies to all commands and is listed right after `command`.
+- `project_id` falls back to the default project — the one given at startup (`--project`) or in the URL (`/mcp/<project_id>`). Without a default, a call that omits `project_id` returns an error instead of guessing.
+- `system_ping` and `tql_help` never need a project; `system_ping` reports `multiProject: true`.
+- Each project keeps its own API client and API session, so changes are grouped per project in Testomat.io history.
+
+Tools are stateless: there is no "current project" switch — pass `project_id` on each call.
+
+| Transport | Token | Mode |
+|-----------|-------|------|
+| stdio (`--token testomat_…`) | general token | multi-project; `--project` becomes the optional default |
+| stdio (`--token tstmt_…`) | project token | single project, `--project` required |
+| `POST https://mcp.testomat.io/mcp` | OAuth grant | multi-project, no default project |
+| `POST https://mcp.testomat.io/mcp/<project_id>` | OAuth grant | multi-project, `<project_id>` is the default |
+| `POST https://mcp.testomat.io/mcp/<project_id>` | project token | single project |
+
+The `/mcp` endpoint refuses project tokens and answers `401` with a `WWW-Authenticate` header pointing at the OAuth metadata.
+
+---
+
 ## System Tools
 
 ### system_ping
@@ -78,10 +103,13 @@ Check server status and active configuration.
 {
   "status": "ok",
   "projectId": "your-project-id",
+  "multiProject": false,
   "baseUrl": "https://app.testomat.io",
   "apiVersion": "v2"
 }
 ```
+
+`projectId` is the default project (empty in multi-project mode without one); `multiProject` tells whether tools accept `project_id`.
 
 ---
 
@@ -101,9 +129,9 @@ Full TQL (Testomat.io Query Language) reference — syntax, filter variables (te
 
 ### project_info
 
-Get configuration and metadata for the configured project.
+Get configuration and metadata for the configured project (or the one given as `project_id` in multi-project mode).
 
-**Parameters:** None
+**Parameters:** None (multi-project mode only: `project_id`)
 
 **Returns:** Project title and ID, framework, language, status, repository URL,
 timestamps, artifact storage status, environments, labels, tags, subscription,
