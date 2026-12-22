@@ -359,4 +359,62 @@ export const payloadMethods = {
   buildBranchPayload({ title } = {}) {
     return { title };
   },
+
+  buildApprovalCreatePayload({
+    test_id: testId,
+    suite_id: suiteId,
+    run_id: runId,
+    branch_id: branchId,
+    plan_id: planId,
+    reviewers,
+    reviewer,
+    status_event: statusEvent,
+    comment,
+  } = {}) {
+    return {
+      test_id: testId,
+      suite_id: suiteId,
+      run_id: runId,
+      branch_id: branchId,
+      plan_id: planId,
+      reviewers,
+      reviewer,
+      status_event: statusEvent,
+      comment,
+    };
+  },
+
+  buildApprovalResolvePayload({ status_event: statusEvent, comment } = {}) {
+    return {
+      status_event: statusEvent,
+      comment,
+    };
+  },
+
+  assertSingleApprovalTarget({
+    test_id: testId,
+    suite_id: suiteId,
+    run_id: runId,
+    branch_id: branchId,
+    plan_id: planId,
+  } = {}) {
+    const targets = [testId, suiteId, runId, branchId, planId].filter(
+      (value) => value !== undefined && value !== null && value !== ''
+    );
+    if (targets.length !== 1) {
+      throw new Error('Provide exactly one of test_id, suite_id, run_id, branch_id, plan_id');
+    }
+  },
+
+  async createApproval(args = {}, query = {}) {
+    const payload = this.buildApprovalCreatePayload(args);
+    this.assertSingleApprovalTarget(payload);
+    return this.createWrapped('approvals', 'approval', payload, query);
+  },
+
+  async updateApproval(approvalId, args = {}, query = {}) {
+    const payload = this.buildApprovalResolvePayload(args);
+    this.pickRequiredArg(payload, 'status_event');
+    return this.updateWrapped('approvals', approvalId, 'approval', payload, query);
+  },
 };

@@ -7,6 +7,8 @@ export const listingMethods = {
     group_by: groupBy,
     slim,
     branch,
+    approval_status: approvalStatus,
+    approval_user: approvalUser,
   } = {}) {
     return this.apiClient.list('tests', {
       page,
@@ -16,10 +18,25 @@ export const listingMethods = {
       group_by: groupBy,
       slim,
       branch,
+      approval_status: approvalStatus,
+      approval_user: approvalUser,
     });
   },
 
-  listSuites({ page, per_page: perPage, file_type: fileType, tag, labels, search_text: searchText, count, group_by: groupBy, slim, branch } = {}) {
+  listSuites({
+    page,
+    per_page: perPage,
+    file_type: fileType,
+    tag,
+    labels,
+    search_text: searchText,
+    count,
+    group_by: groupBy,
+    slim,
+    branch,
+    approval_status: approvalStatus,
+    approval_user: approvalUser,
+  } = {}) {
     return this.apiClient.list('suites', {
       page,
       per_page: perPage,
@@ -31,6 +48,8 @@ export const listingMethods = {
       group_by: groupBy,
       slim,
       branch,
+      approval_status: approvalStatus,
+      approval_user: approvalUser,
     });
   },
 
@@ -42,6 +61,8 @@ export const listingMethods = {
     group_by: groupBy,
     slim,
     branch,
+    approval_status: approvalStatus,
+    approval_user: approvalUser,
   } = {}) {
     return this.apiClient.list('runs', {
       page,
@@ -51,6 +72,8 @@ export const listingMethods = {
       group_by: groupBy,
       slim,
       branch,
+      'filter[approval_status]': approvalStatus,
+      'filter[approval_user]': approvalUser,
     });
   },
 
@@ -122,7 +145,19 @@ export const listingMethods = {
     return this.apiClient.list('labels', { page, per_page: perPage, count, group_by: groupBy, slim });
   },
 
-  listPlans({ page, per_page: perPage, kind, hidden, labels, search_text: searchText, count, group_by: groupBy, slim } = {}) {
+  listPlans({
+    page,
+    per_page: perPage,
+    kind,
+    hidden,
+    labels,
+    search_text: searchText,
+    count,
+    group_by: groupBy,
+    slim,
+    approval_status: approvalStatus,
+    approval_user: approvalUser,
+  } = {}) {
     return this.apiClient.list('plans', {
       page,
       per_page: perPage,
@@ -133,6 +168,8 @@ export const listingMethods = {
       count,
       group_by: groupBy,
       slim,
+      approval_status: approvalStatus,
+      approval_user: approvalUser,
     });
   },
 
@@ -165,6 +202,29 @@ export const listingMethods = {
       count,
       group_by: groupBy,
       slim,
+    });
+  },
+
+  // The approvals endpoint has no slim/count/group_by params; only documented filters are forwarded.
+  listApprovals({
+    page,
+    per_page: perPage,
+    test_id: testId,
+    suite_id: suiteId,
+    run_id: runId,
+    branch_id: branchId,
+    status,
+    reviewer,
+  } = {}) {
+    return this.apiClient.list('approvals', {
+      page,
+      per_page: perPage,
+      test_id: testId,
+      suite_id: suiteId,
+      run_id: runId,
+      branch_id: branchId,
+      status,
+      reviewer,
     });
   },
 
