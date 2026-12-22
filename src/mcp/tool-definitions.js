@@ -14,6 +14,7 @@ import { ISSUES_TOOL, ISSUES_TOOL_SPEC } from './definitions/issues.js';
 import { PLANS_TOOL, PLANS_TOOL_SPEC } from './definitions/plans.js';
 import { REQUIREMENTS_TOOL, REQUIREMENTS_TOOL_SPEC } from './definitions/requirements.js';
 import { BRANCHES_TOOL, BRANCHES_TOOL_SPEC } from './definitions/branches.js';
+import { APPROVALS_TOOL, APPROVALS_TOOL_SPEC } from './definitions/approvals.js';
 
 export const TOOL_DEFINITIONS = [
   ...SYSTEM_TOOLS,
@@ -32,6 +33,7 @@ export const TOOL_DEFINITIONS = [
   PLANS_TOOL,
   REQUIREMENTS_TOOL,
   BRANCHES_TOOL,
+  APPROVALS_TOOL,
 ];
 
 // Specs behind the entity tools; tool-profiles rebuilds profiled tools from them.
@@ -50,4 +52,5 @@ export const ENTITY_TOOL_SPECS = [
   PLANS_TOOL_SPEC,
   REQUIREMENTS_TOOL_SPEC,
   BRANCHES_TOOL_SPEC,
+  APPROVALS_TOOL_SPEC,
 ];

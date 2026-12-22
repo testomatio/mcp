@@ -4,15 +4,16 @@ Model Context Protocol (MCP) server that enables AI assistants (Claude, Cursor, 
 
 ## Features
 
-- **One CLI-style tool per entity** - `tests`, `suites`, `runs`, `testruns`, `plans`, `rungroups`, `steps`, `snippets`, `labels`, `requirements`, `branches`, `tags`, `milestones`, `issues`; each takes a `command` argument (`list`, `get`, `create`, `update`, `delete`, plus scoped `issues_*`/`attachments_*`/`share` commands where applicable) and flat command params
+- **One CLI-style tool per entity** - `tests`, `suites`, `runs`, `testruns`, `plans`, `rungroups`, `steps`, `snippets`, `labels`, `requirements`, `branches`, `approvals`, `tags`, `milestones`, `issues`; each takes a `command` argument (`list`, `get`, `create`, `update`, `delete`, plus scoped `issues_*`/`attachments_*`/`share` commands where applicable) and flat command params
 - **Project Information** - fetch project configuration, metadata, features, and CI profiles
 - **Issue Linking** - link/unlink issues to any resource (`issues_*` commands on each entity, plus the global `issues` tool)
 - **Attachments** - `attachments_*` commands on tests, suites, and testruns; upload sends a local file path as multipart field `files`
 - **Requirements** - including file uploads from local file paths
+- **Approvals & Reviews** - the `approvals` tool requests reviews on tests, suites, runs, branches and plans, approves/rejects/re-requests/withdraws or dismisses them (`status: requested` + `reviewer: me` lists reviews awaiting you); `tests`, `suites`, `plans` and `runs` with `command: "list"` filter by `approval_status` / `approval_user`. Enterprise plan required
 - **API Compatibility** - automatic handling of payload format differences (flat vs wrapped)
 - **Automatic API Sessions** - groups MCP changes in Testomat.io history using API sessions
 - **Run Management** - status transitions via `status_event` parameter
-- **TQL-Only Search** - `tests`/`runs` with `command: "list"` use `tql` as the single search/filter input
+- **TQL-Only Search** - `tests`/`runs` with `command: "list"` use `tql` as the single search/filter input (the only extra filters are `approval_status` / `approval_user`)
 - **Built-In TQL Reference** - TQL parameters include the exact field whitelist and examples; `tql_help` provides syntax details on demand
 - **Tool Surface Profiles** - expose only the tools a session needs via `--tools full|core|read` (default `full`); cuts the per-call schema cost for long agentic sessions
 

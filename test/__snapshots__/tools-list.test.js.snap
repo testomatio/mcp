@@ -33,6 +33,23 @@ exports[`tools/list > returns the full tool catalog 1`] = `
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "approval_status": {
+            "description": "(list) Aggregate approval status of the items: rejected if any reviewer rejected, else approved if any approved, else requested; none = no approvals. While approvals are enabled for the project, requested also returns out-of-sync tests (sync: false) whatever their own approval status, each test once",
+            "enum": [
+              "none",
+              "approved",
+              "requested",
+              "rejected",
+            ],
+            "type": "string",
+          },
+          "approval_user": {
+            "description": "(list) User id. With approval_status requested, approved or rejected, returns items with a review requested from this user, or approved or rejected by this user, regardless of the aggregate status. Out-of-sync tests are not added when this is set",
+            "type": [
+              "integer",
+              "string",
+            ],
+          },
           "assigned_to": {
             "description": "(create|update)",
             "type": "string",
@@ -50,7 +67,7 @@ exports[`tools/list > returns the full tool catalog 1`] = `
             "type": "string",
           },
           "command": {
-            "description": "CLI-style operation to perform. list: List tests (tql filter, pagination) | get: Get test by ID | create: Create test (title and suite_id required) | update: Update test by ID | delete: Delete test by ID | bulk_upsert: Bulk create/update tests from a testomat.io classical tests markdown document. Tests with an id (@T...) in their metadata are updated, tests without id are created. Suites are resolved by id (@S...) or title, and created when missing. Up to 100 tests and 25 suites per call, sent in batches of 50. tags/labels in the markdown are parsed but not applied. | share: Share tests into a suite of another project. Select by test_ids, labels, or both. Source project stays the single source of truth; shared copies are read-only until unlinked; re-sharing does not duplicate; processed asynchronously ("queued" = accepted); skipped shared copies are listed in skipped_test_ids; projects must be of the same type (Classic/BDD). | unshare: Remove a test's share, converting the shared copy back into a regular, editable test. Only the shared copy can be targeted — the original source test is untouched. Must be called against the project that holds the shared copy. | issues_list: List linked issues for a test | issues_link: Link issue to a test (url or jira_id) | issues_unlink: Unlink issue from a test | attachments_list: List attachments for a test | attachments_upload: Upload one attachment to a test | attachments_delete: Delete attachment from a test",
+            "description": "CLI-style operation to perform. list: List tests (tql filter, approval_status filter, pagination) | get: Get test by ID | create: Create test (title and suite_id required) | update: Update test by ID | delete: Delete test by ID | bulk_upsert: Bulk create/update tests from a testomat.io classical tests markdown document. Tests with an id (@T...) in their metadata are updated, tests without id are created. Suites are resolved by id (@S...) or title, and created when missing. Up to 100 tests and 25 suites per call, sent in batches of 50. tags/labels in the markdown are parsed but not applied. | share: Share tests into a suite of another project. Select by test_ids, labels, or both. Source project stays the single source of truth; shared copies are read-only until unlinked; re-sharing does not duplicate; processed asynchronously ("queued" = accepted); skipped shared copies are listed in skipped_test_ids; projects must be of the same type (Classic/BDD). | unshare: Remove a test's share, converting the shared copy back into a regular, editable test. Only the shared copy can be targeted — the original source test is untouched. Must be called against the project that holds the shared copy. | issues_list: List linked issues for a test | issues_link: Link issue to a test (url or jira_id) | issues_unlink: Unlink issue from a test | attachments_list: List attachments for a test | attachments_upload: Upload one attachment to a test | attachments_delete: Delete attachment from a test",
             "enum": [
               "list",
               "get",
@@ -265,6 +282,23 @@ exports[`tools/list > returns the full tool catalog 1`] = `
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "approval_status": {
+            "description": "(list) Aggregate approval status of the items: rejected if any reviewer rejected, else approved if any approved, else requested; none = no approvals",
+            "enum": [
+              "none",
+              "approved",
+              "requested",
+              "rejected",
+            ],
+            "type": "string",
+          },
+          "approval_user": {
+            "description": "(list) User id. With approval_status requested, approved or rejected, returns items with a review requested from this user, or approved or rejected by this user, regardless of the aggregate status",
+            "type": [
+              "integer",
+              "string",
+            ],
+          },
           "assigned_to": {
             "description": "(create|update)",
             "type": "string",
@@ -283,7 +317,7 @@ exports[`tools/list > returns the full tool catalog 1`] = `
             "type": "array",
           },
           "command": {
-            "description": "CLI-style operation to perform. list: List suites as tree (filters: file_type, tag, labels, search_text) | get: Get suite by ID | create: Create suite (title required) | update: Update suite by ID | delete: Delete suite by ID | share: Share suites (with their tests) into one or more other projects. Select by suite_ids, labels, or both. File-type suites are linked (read-only copies that stay in sync); folder suites are deep-copied as editable copies; re-sharing a linked suite into a project that already has it does not duplicate; suites that are themselves shared copies link to their original source; omit destination_folder_id to share into the root; processed asynchronously; projects must be of the same type (Classic/BDD). | unshare: Remove a suite's share, converting the shared copy back into a regular, editable suite. Only the shared (linked) copy can be targeted — the original source suite is untouched. Must be called against the project that holds the shared copy. | issues_list: List linked issues for a suite | issues_link: Link issue to a suite (url or jira_id) | issues_unlink: Unlink issue from a suite | attachments_list: List attachments for a suite | attachments_upload: Upload one attachment to a suite | attachments_delete: Delete attachment from a suite",
+            "description": "CLI-style operation to perform. list: List suites as tree (filters: file_type, tag, labels, search_text, approval_status) | get: Get suite by ID | create: Create suite (title required) | update: Update suite by ID | delete: Delete suite by ID | share: Share suites (with their tests) into one or more other projects. Select by suite_ids, labels, or both. File-type suites are linked (read-only copies that stay in sync); folder suites are deep-copied as editable copies; re-sharing a linked suite into a project that already has it does not duplicate; suites that are themselves shared copies link to their original source; omit destination_folder_id to share into the root; processed asynchronously; projects must be of the same type (Classic/BDD). | unshare: Remove a suite's share, converting the shared copy back into a regular, editable suite. Only the shared (linked) copy can be targeted — the original source suite is untouched. Must be called against the project that holds the shared copy. | issues_list: List linked issues for a suite | issues_link: Link issue to a suite (url or jira_id) | issues_unlink: Unlink issue from a suite | attachments_list: List attachments for a suite | attachments_upload: Upload one attachment to a suite | attachments_delete: Delete attachment from a suite",
             "enum": [
               "list",
               "get",
@@ -478,6 +512,23 @@ exports[`tools/list > returns the full tool catalog 1`] = `
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "approval_status": {
+            "description": "(list) Aggregate approval status of the items: rejected if any reviewer rejected, else approved if any approved, else requested; none = no approvals",
+            "enum": [
+              "none",
+              "approved",
+              "requested",
+              "rejected",
+            ],
+            "type": "string",
+          },
+          "approval_user": {
+            "description": "(list) User id. With approval_status requested, approved or rejected, returns items with a review requested from this user, or approved or rejected by this user, regardless of the aggregate status",
+            "type": [
+              "integer",
+              "string",
+            ],
+          },
           "assign_strategy": {
             "description": "(create|update)",
             "enum": [
@@ -496,7 +547,7 @@ exports[`tools/list > returns the full tool catalog 1`] = `
             "type": "string",
           },
           "command": {
-            "description": "CLI-style operation to perform. list: List runs (tql filter, pagination) | get: Get run by ID | create: Create run (title required) | update: Update run by ID | delete: Delete run by ID | stats: Break down one run's testruns by suite, tag, label, assignee, or priority (/api/v2/{project_id}/runs/{id}/stats/{dimension}). Each row has passed_count, failed_count, skipped_count, pending_count for its group — answers "which areas/owners are affected by this run's failures". Paginated with a fixed page size; meta uses page/perPage/totalCount/totalPages | issues_list: List linked issues for a run | issues_link: Link issue to a run (url or jira_id) | issues_unlink: Unlink issue from a run",
+            "description": "CLI-style operation to perform. list: List runs (tql filter, approval_status filter, pagination) | get: Get run by ID | create: Create run (title required) | update: Update run by ID | delete: Delete run by ID | stats: Break down one run's testruns by suite, tag, label, assignee, or priority (/api/v2/{project_id}/runs/{id}/stats/{dimension}). Each row has passed_count, failed_count, skipped_count, pending_count for its group — answers "which areas/owners are affected by this run's failures". Paginated with a fixed page size; meta uses page/perPage/totalCount/totalPages | issues_list: List linked issues for a run | issues_link: Link issue to a run (url or jira_id) | issues_unlink: Unlink issue from a run",
             "enum": [
               "list",
               "get",
@@ -1592,12 +1643,29 @@ exports[`tools/list > returns the full tool catalog 1`] = `
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "approval_status": {
+            "description": "(list) Aggregate approval status of the items: rejected if any reviewer rejected, else approved if any approved, else requested; none = no approvals",
+            "enum": [
+              "none",
+              "approved",
+              "requested",
+              "rejected",
+            ],
+            "type": "string",
+          },
+          "approval_user": {
+            "description": "(list) User id. With approval_status requested, approved or rejected, returns items with a review requested from this user, or approved or rejected by this user, regardless of the aggregate status",
+            "type": [
+              "integer",
+              "string",
+            ],
+          },
           "as_manual": {
             "description": "(create|update)",
             "type": "boolean",
           },
           "command": {
-            "description": "CLI-style operation to perform. list: List plans (kind, hidden, labels, search_text filters) | get: Get plan by ID | create: Create plan (title required; select tests via test_ids/suite_ids/tql) | update: Update plan by ID | delete: Delete plan by ID | issues_list: List linked issues for a plan | issues_link: Link issue to a plan (url or jira_id) | issues_unlink: Unlink issue from a plan",
+            "description": "CLI-style operation to perform. list: List plans (kind, hidden, labels, search_text, approval_status filters) | get: Get plan by ID | create: Create plan (title required; select tests via test_ids/suite_ids/tql) | update: Update plan by ID | delete: Delete plan by ID | issues_list: List linked issues for a plan | issues_link: Link issue to a plan (url or jira_id) | issues_unlink: Unlink issue from a plan",
             "enum": [
               "list",
               "get",
@@ -1957,6 +2025,110 @@ exports[`tools/list > returns the full tool catalog 1`] = `
         "type": "object",
       },
       "name": "branches",
+    },
+    {
+      "description": "Manage review approvals on tests, suites, runs, branches and plans (/api/v2/{project_id}/approvals). Requires the Enterprise plan and the project setting approvals; otherwise the API returns 403. CLI-style: pass "command" plus the params it needs; each param description lists the commands it applies to.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_id": {
+            "description": "(update|delete) Database ID of the approval (id from list)",
+            "type": "integer",
+          },
+          "branch_id": {
+            "description": "(list|create) list: filter by branch slug; create: the branch slug to request approval on",
+            "type": "string",
+          },
+          "command": {
+            "description": "CLI-style operation to perform. list: List approvals (filter by item test_id/suite_id/run_id/branch_id, by status, by reviewer; status=requested with reviewer=me lists reviews awaiting you). When filtered to a single item, meta includes approval_status, can_request_review and can_review | create: Request a review on an item (exactly one of test_id/suite_id/run_id/branch_id/plan_id; reviewers emails, or omit for an open request any eligible member can resolve). With status_event approve/reject saves the token owner's own review instead of requesting one (reviewers is ignored) | update: Approve, reject, re-request or withdraw an approval by ID (status_event required) | delete: Dismiss an approval request by ID (only the requester, the reviewer or a project manager can dismiss it)",
+            "enum": [
+              "list",
+              "create",
+              "update",
+              "delete",
+            ],
+            "type": "string",
+          },
+          "comment": {
+            "description": "(create|update) Optional review comment posted to the item's comment thread",
+            "type": "string",
+          },
+          "fields": {
+            "description": "(list) Fields to keep per item (e.g. ["id","title","status","message"]). Ignored when verbose is true.",
+            "items": {
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "page": {
+            "description": "(list)",
+            "minimum": 1,
+            "type": "integer",
+          },
+          "per_page": {
+            "description": "(list)",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+          },
+          "plan_id": {
+            "description": "(create) The plan to request approval on",
+            "type": "string",
+          },
+          "reviewer": {
+            "description": "(list|create) list: filter by reviewer email, or \`me\` for approvals the token owner can resolve; create: single reviewer email (alternative to reviewers)",
+            "type": "string",
+          },
+          "reviewers": {
+            "description": "(create) Emails of project members to request approval from. Omit for an open request that any member with review permission (except the requester) can resolve.",
+            "items": {
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "run_id": {
+            "description": "(list|create) list: filter by run; create: the run to request approval on",
+            "type": "string",
+          },
+          "status": {
+            "description": "(list) Filter by reviewer row status",
+            "enum": [
+              "requested",
+              "approved",
+              "rejected",
+            ],
+            "type": "string",
+          },
+          "status_event": {
+            "description": "(create|update) create: approve/reject saves the token owner's own review instead of requesting one (not allowed for the item's author). update: approve/reject resolve the row, request re-requests it, withdraw takes back the token owner's own decision",
+            "enum": [
+              "approve",
+              "reject",
+              "request",
+              "withdraw",
+            ],
+            "type": "string",
+          },
+          "suite_id": {
+            "description": "(list|create) list: filter by suite; create: the suite to request approval on",
+            "type": "string",
+          },
+          "test_id": {
+            "description": "(list|create) list: filter by test; create: the test to request approval on",
+            "type": "string",
+          },
+          "verbose": {
+            "default": false,
+            "description": "(list) Return full response bodies. Default strips entity-specific heavy fields and null values; set true when you need those.",
+            "type": "boolean",
+          },
+        },
+        "required": [
+          "command",
+        ],
+        "type": "object",
+      },
+      "name": "approvals",
     },
   ],
 }

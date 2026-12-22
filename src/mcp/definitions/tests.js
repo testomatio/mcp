@@ -1,6 +1,9 @@
 import { TESTS_TQL_INPUT_DESCRIPTION, TESTS_TQL_REFERENCE } from './tql-reference.js';
 import { buildEntityTool } from './entity-tool.js';
 import {
+  APPROVAL_STATUS_DESCRIPTION,
+  APPROVAL_USER_DESCRIPTION,
+  approvalFilterParams,
   attachmentParams,
   branchParam,
   idArrayParam,
@@ -28,7 +31,7 @@ export const TESTS_TOOL_SPEC = {
   name: 'tests',
   summary: `Manage tests (/api/v2/{project_id}/tests). ${TESTS_TQL_REFERENCE}`,
   commands: {
-    list: 'List tests (tql filter, pagination)',
+    list: 'List tests (tql filter, approval_status filter, pagination)',
     get: 'Get test by ID',
     create: 'Create test (title and suite_id required)',
     update: 'Update test by ID',
@@ -77,6 +80,10 @@ export const TESTS_TOOL_SPEC = {
     },
     link: linkActionParam(['create', 'update']),
     tql: { commands: ['list'], type: 'string', description: TESTS_TQL_INPUT_DESCRIPTION },
+    ...approvalFilterParams(['list'], {
+      statusDescription: `${APPROVAL_STATUS_DESCRIPTION}. While approvals are enabled for the project, requested also returns out-of-sync tests (sync: false) whatever their own approval status, each test once`,
+      userDescription: `${APPROVAL_USER_DESCRIPTION}. Out-of-sync tests are not added when this is set`,
+    }),
     markdown: {
       commands: ['bulk_upsert'],
       type: 'string',

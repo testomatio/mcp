@@ -14,6 +14,7 @@ export const ENTITY_COMMANDS = {
   labels: [...CRUD_COMMANDS],
   requirements: [...CRUD_COMMANDS],
   branches: [...CRUD_COMMANDS],
+  approvals: ['list', 'create', 'update', 'delete'],
   tags: ['list', 'get', 'search'],
   milestones: ['list', 'get'],
   issues: ['list', 'create', 'delete'],
