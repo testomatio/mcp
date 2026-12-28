@@ -39,6 +39,7 @@ export const ENTITY_CRUD_CONFIGS = [
     wrapperKey: 'testrun',
     createMode: 'wrapped',
     updateMode: 'wrapped',
+    queryArgs: ['include_artifact_links'],
   },
   {
     toolPrefix: 'rungroups',
