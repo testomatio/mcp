@@ -883,6 +883,10 @@ exports[`tools/list > returns the full tool catalog 1`] = `
             "description": "(list) Aggregate counts by this field, e.g. status, state, priority, created_by (use with count=true). The backend validates supported fields per resource. For created_by, counts are keyed by user email, not ID.",
             "type": "string",
           },
+          "include_artifact_links": {
+            "description": "(get) Include \`artifact_links\`: one { url, name, type, expires_at } per artifact. Links to the project S3 bucket are presigned and temporary (expires_at is set); other links are returned as-is with expires_at null",
+            "type": "boolean",
+          },
           "issue_id": {
             "description": "(issues_unlink) ID of the linked issue to remove",
             "type": "integer",

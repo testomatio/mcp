@@ -64,6 +64,14 @@ describe('command dispatch', () => {
     expect(apiClient.get).toHaveBeenCalledWith('tests', 'be779025', { with_examples: true });
   });
 
+  it('passes include_artifact_links as a query param when getting a testrun', async () => {
+    const { registry, apiClient } = createRegistry();
+
+    await resultOf(registry, 'testruns', { command: 'get', testrun_id: 42, include_artifact_links: true });
+
+    expect(apiClient.get).toHaveBeenCalledWith('testruns', 42, { include_artifact_links: true });
+  });
+
   it('routes a scoped issues command', async () => {
     const apiClientOverrides = {
       createWithQuery: vi.fn().mockResolvedValue({ data: { id: 'issue1' } }),

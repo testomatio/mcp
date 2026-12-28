@@ -41,6 +41,12 @@ export const TESTRUNS_TOOL_SPEC = {
       type: 'string',
       description: 'Optional suite public UID to place a note (testrun without a test) into. create: ignored when test_id is given; update: rejected (422) if the testrun already has a test',
     },
+    include_artifact_links: {
+      commands: ['get'],
+      type: 'boolean',
+      description:
+        'Include `artifact_links`: one { url, name, type, expires_at } per artifact. Links to the project S3 bucket are presigned and temporary (expires_at is set); other links are returned as-is with expires_at null',
+    },
     test_ids: { commands: ['list'], ...arrayOrString },
     sort: {
       commands: ['list'],

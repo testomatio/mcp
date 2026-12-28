@@ -350,6 +350,7 @@ Manage individual test runs (result records inside a run). `/api/v2/{project_id}
 | run_id | string | list, create, update | list: filter by run; create/update: the owning run |
 | test_id | string | create, update | Test reference |
 | suite_id | string | create, update | Optional suite to place a note (testrun without a test) into. Ignored on create when `test_id` is given; on update rejected (422) if the testrun already has a test |
+| include_artifact_links | boolean | get | Include `artifact_links`: one `{ url, name, type, expires_at }` per artifact. Links to the project S3 bucket are presigned and temporary (`expires_at` is set); other links are returned as-is with `expires_at: null` |
 | test_ids | string \| string[] | list | Filter by tests |
 | sort | string | list | `created_at`, `suite`, `testcase`, or `failure`. Default order is oldest-first — use `created_at` with `order=desc` for the most recent executions |
 | order | string | list | `asc` (default) or `desc` |
