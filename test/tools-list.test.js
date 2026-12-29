@@ -78,6 +78,9 @@ describe('tools/list', () => {
     expect(response.result).toMatchSnapshot();
 
     for (const tool of response.result.tools) {
+      // single-project mode: the catalog stays free of the multi-project param
+      expect(tool.inputSchema.properties.project_id, tool.name).toBeUndefined();
+
       const commands = ENTITY_COMMANDS[tool.name];
       if (!commands) continue;
       expect(tool.inputSchema.required, tool.name).toEqual(['command']);

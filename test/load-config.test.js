@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadConfig, loadServerConfig, resolveBaseUrl } from '../src/config/load-config.js';
+import { isGeneralToken, loadConfig, loadServerConfig, resolveBaseUrl } from '../src/config/load-config.js';
 import { DEFAULT_BASE_URL } from '../src/config/constants.js';
 
 describe('resolveBaseUrl', () => {
@@ -58,12 +58,43 @@ describe('loadConfig', () => {
   it('reads credentials from the environment', () => {
     expect(
       loadConfig({}, { TESTOMATIO_PROJECT_TOKEN: 'tstmt_x', TESTOMATIO_PROJECT_ID: 'demo' })
-    ).toEqual({ token: 'tstmt_x', projectId: 'demo', baseUrl: DEFAULT_BASE_URL, toolsProfile: 'full' });
+    ).toEqual({
+      token: 'tstmt_x',
+      projectId: 'demo',
+      baseUrl: DEFAULT_BASE_URL,
+      toolsProfile: 'full',
+      multiProject: false,
+    });
   });
 
   it('supports the legacy api token variable', () => {
     expect(
       loadConfig({}, { TESTOMATIO_API_TOKEN: 'tstmt_legacy', TESTOMATIO_PROJECT_ID: 'demo' }).token
     ).toBe('tstmt_legacy');
+  });
+
+  it('treats a general token as multi-project and does not require a project id', () => {
+    expect(loadConfig({ token: 'testomat_general' }, {})).toEqual({
+      token: 'testomat_general',
+      projectId: '',
+      baseUrl: DEFAULT_BASE_URL,
+      toolsProfile: 'full',
+      multiProject: true,
+    });
+  });
+
+  it('keeps an explicit project id as the default for a general token', () => {
+    expect(loadConfig({ token: 'testomat_general', project: 'demo' }, {})).toMatchObject({
+      projectId: 'demo',
+      multiProject: true,
+    });
+  });
+});
+
+describe('isGeneralToken', () => {
+  it('recognizes only the general token prefix', () => {
+    expect(isGeneralToken('testomat_general')).toBe(true);
+    expect(isGeneralToken('tstmt_project')).toBe(false);
+    expect(isGeneralToken(undefined)).toBe(false);
   });
 });
