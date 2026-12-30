@@ -11,7 +11,7 @@ Model Context Protocol (MCP) server that enables AI assistants (Claude, Cursor, 
 - **Requirements** - including file uploads from local file paths
 - **Approvals & Reviews** - the `approvals` tool requests reviews on tests, suites, runs, branches and plans, approves/rejects/re-requests/withdraws or dismisses them (`status: requested` + `reviewer: me` lists reviews awaiting you); `tests`, `suites`, `plans` and `runs` with `command: "list"` filter by `approval_status` / `approval_user`. Enterprise plan required
 - **API Compatibility** - automatic handling of payload format differences (flat vs wrapped)
-- **Automatic API Sessions** - groups MCP changes in Testomat.io history using API sessions
+- **Automatic API Sessions** - over stdio, groups MCP changes in Testomat.io history using API sessions
 - **Run Management** - status transitions via `status_event` parameter
 - **TQL-Only Search** - `tests`/`runs` with `command: "list"` use `tql` as the single search/filter input (the only extra filters are `approval_status` / `approval_user`)
 - **Built-In TQL Reference** - TQL parameters include the exact field whitelist and examples; `tql_help` provides syntax details on demand
@@ -209,6 +209,10 @@ curl -sS https://mcp.testomat.io/mcp/<PROJECT_ID> \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 ```
 
+Each request is served by a fresh server instance, so the HTTP transport does not open
+API sessions. Mutating requests go without `X-Session-Hash`, and Testomat.io records the
+changes under the token's default session.
+
 Self-hosted installations keep using stdio.
 
 ## Quick Examples
@@ -361,7 +365,7 @@ NODE_EXTRA_CA_CERTS=/path/to/company-root-ca.pem testomatio-mcp --token <TOKEN> 
 - **Issue Linking** - Scoped commands available on each entity: `command: "issues_link"` / `"issues_unlink"`
 - **Attachments** - Scoped commands available on tests, suites, and testruns: `command: "attachments_list" | "attachments_upload" | "attachments_delete"`. Upload sends one local file path as multipart field `files`.
 - **Enterprise Package** - Analytics tools are intentionally exposed only by `@testomatio/mcp-enterprise`, not by the standard `@testomatio/mcp` package
-- **API Sessions** - The server automatically starts a Testomat.io session before the first `POST`, `PUT`, or `DELETE` request, sends the returned session hash as `X-Session-Hash` on later mutating requests, and stops the session when the MCP server shuts down. `GET` requests do not start or use sessions.
+- **API Sessions** - The server automatically starts a Testomat.io session before the first `POST`, `PUT`, or `DELETE` request, sends the returned session hash as `X-Session-Hash` on later mutating requests, and stops the session when the MCP server shuts down. `GET` requests do not start or use sessions. This applies to stdio only: the HTTP transport sends mutating requests without `X-Session-Hash`, and Testomat.io records them under the token's default session.
 
 ## Development
 

@@ -98,21 +98,13 @@ describe('POST /mcp/<project_id>', () => {
     expect(calls[0]).toBe('/api/v2/other-project/suites');
   });
 
-  it('closes the Testomat.io API session after a mutating request', async () => {
+  it('sends mutating requests without a Testomat.io API session', async () => {
     stubApi((url, init) => {
       const method = init?.method;
       calls.push({ method, path: url.pathname, session: new Headers(init?.headers).get('X-Session-Hash') });
 
-      if (method === 'POST' && url.pathname.endsWith('/sessions')) {
-        return Response.json({ data: { hash: 'session-1' } });
-      }
-
       if (method === 'POST' && url.pathname.endsWith('/tests')) {
         return Response.json({ data: { id: 'test-1' } });
-      }
-
-      if (method === 'DELETE' && url.pathname.endsWith('/sessions/session-1')) {
-        return Response.json({});
       }
 
       return Response.json({ error: 'Unexpected request' }, { status: 500 });
@@ -122,14 +114,10 @@ describe('POST /mcp/<project_id>', () => {
     await client.connect(transport);
     await client.callTool({
       name: 'tests',
-      arguments: { command: 'create', title: 'Session cleanup', suite_id: 'suite-1' },
+      arguments: { command: 'create', title: 'No session', suite_id: 'suite-1' },
     });
 
-    expect(calls).toEqual([
-      { method: 'POST', path: '/api/v2/demo-project/sessions', session: null },
-      { method: 'POST', path: '/api/v2/demo-project/tests', session: 'session-1' },
-      { method: 'DELETE', path: '/api/v2/demo-project/sessions/session-1', session: null },
-    ]);
+    expect(calls).toEqual([{ method: 'POST', path: '/api/v2/demo-project/tests', session: null }]);
   });
 
   it.each(['demo%2F..%2F..%2Fadmin', '%'])(

@@ -662,6 +662,8 @@ Omit it (or pass `main`) to operate on the main branch.
 
 The MCP server automatically starts a Testomat.io API session before the first mutating request (`POST`, `PUT`, or `DELETE`) and sends the returned session hash as `X-Session-Hash` on subsequent mutating requests. The session is stopped when the MCP server shuts down. Read-only `GET` requests do not start or use sessions.
 
+This applies to stdio only. The HTTP transport (`https://mcp.testomat.io/mcp/<project_id>`) does not open API sessions: mutating requests go without `X-Session-Hash`, and Testomat.io records the changes under the token's default session.
+
 ### Link Parameter Structure
 
 Most entities support linking via the `link` parameter:
