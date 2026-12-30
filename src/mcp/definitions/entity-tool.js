@@ -23,10 +23,12 @@ export function buildEntityTool(spec) {
     properties[key] = withCommandPrefix(schema, appliesTo);
   }
 
+  // Some list endpoints (e.g. approvals) have no count/group_by params on the backend.
+  const supportsAggregation = spec.countGroupBy !== false;
   for (const command of Object.keys(spec.commands)) {
     const isListStyle = command === 'list' || command.endsWith('_list');
     if (!isListStyle) continue;
-    const projection = command === 'list'
+    const projection = command === 'list' && supportsAggregation
       ? { ...LIST_OPTION_PROPERTIES, count: COUNT_PROPERTY, group_by: GROUP_BY_PROPERTY }
       : LIST_OPTION_PROPERTIES;
     for (const [key, schema] of Object.entries(projection)) {

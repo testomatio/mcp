@@ -41,6 +41,7 @@ Every entity is exposed as **one CLI-style tool** named after the entity (`tests
 - [issues](#issues)
 - [requirements](#requirements)
 - [branches](#branches)
+- [approvals](#approvals)
 - [Common Patterns](#common-patterns)
 - [Enterprise Analytics](#enterprise-analytics)
 
@@ -122,7 +123,7 @@ Manage tests. `/api/v2/{project_id}/tests`
 
 | Command | Description | Runtime-required params |
 |---------|-------------|------------------------|
-| `list` | List tests (tql filter, pagination) | — |
+| `list` | List tests (tql, approval_status filters, pagination) | — |
 | `get` | Get test by ID | `test_id` |
 | `create` | Create test | `title`, `suite_id` |
 | `update` | Update test | `test_id` |
@@ -156,6 +157,8 @@ Manage tests. `/api/v2/{project_id}/tests`
 | examples | object[] | create | Rows `{ title, data }` to create with the test, requires `examples_headers` (`[]` creates headers without rows). Up to 100 rows per request; more are rejected and no test is created. Rows with empty `data` or more values than headers are skipped. Not allowed in BDD (Gherkin) projects |
 | link | array | create, update | Link actions, see [Link Parameter Structure](#link-parameter-structure) |
 | tql | string | list | TQL filter for tests. Examples: `priority == 'high'`, `state == 'automated'`, `suite % 'Checkout'` |
+| approval_status | string | list | Aggregate review status: `none`, `approved`, `requested`, `rejected` (rejected if any reviewer rejected, else approved, else requested). `requested` also returns out-of-sync tests (`sync: false`). Requires the approvals feature |
+| approval_user | integer \| string | list | User id: items with a review requested from this user, or approved/rejected by this user, regardless of the aggregate status. Out-of-sync tests are not added when set |
 | markdown | string | bulk_upsert | Markdown document in the testomat.io classical tests format: suite blocks (`<!-- suite ... -->`) containing test blocks (`<!-- test ... -->`), each followed by a title heading and a description |
 | dry_run | boolean | bulk_upsert | Parse the document and report the planned actions without writing anything (default: false) |
 | create_missing_suites | boolean | bulk_upsert | Create suites that cannot be resolved by id or title (default: true). When false, tests of unresolved suites are reported as errors |
@@ -291,7 +294,7 @@ Manage suites as a tree. `/api/v2/{project_id}/suites`
 
 | Command | Description | Runtime-required params |
 |---------|-------------|------------------------|
-| `list` | List suites as tree (file_type, tag, labels, search_text filters) | — |
+| `list` | List suites as tree (file_type, tag, labels, search_text, approval_status filters) | — |
 | `get` | Get suite by ID | `suite_id` |
 | `create` | Create suite | `title` |
 | `update` | Update suite | `suite_id` |
@@ -318,6 +321,8 @@ Manage suites as a tree. `/api/v2/{project_id}/suites`
 | tag | string | list | Filter by tag title |
 | labels | string \| string[] | list, share | list: filter by labels; share: label selection for sharing |
 | search_text | string | list | Text search |
+| approval_status | string | list | Aggregate review status: `none`, `approved`, `requested`, `rejected`. Requires the approvals feature |
+| approval_user | integer \| string | list | User id: items with a review requested from this user, or approved/rejected by this user |
 | branch | string | list, get, create, update, delete | Branch slug, see [Branch Scoping](#branch-scoping) |
 | page / per_page | integer | list, issues_list | Pagination |
 | suite_ids | string[] | share | Suite IDs to share. Max 200 per request |
@@ -336,7 +341,7 @@ Manage runs. `/api/v2/{project_id}/runs`
 
 | Command | Description | Runtime-required params |
 |---------|-------------|------------------------|
-| `list` | List runs (tql filter, pagination) | — |
+| `list` | List runs (tql, approval_status filters, pagination) | — |
 | `get` | Get run by ID | `run_id` |
 | `create` | Create run | `title` |
 | `update` | Update run (status transitions via `status_event`) | `run_id` |
@@ -366,6 +371,8 @@ Manage runs. `/api/v2/{project_id}/runs`
 | envs | string[] | create | Environments |
 | link | array | create, update | Link actions, see [Link Parameter Structure](#link-parameter-structure) |
 | tql | string | list | TQL filter for runs |
+| approval_status | string | list | Aggregate review status: `none`, `approved`, `requested`, `rejected` (sent as `filter[approval_status]`). Requires the approvals feature |
+| approval_user | integer \| string | list | User id: items with a review requested from this user, or approved/rejected by this user (sent as `filter[approval_user]`) |
 | branch | string | list, get, create, update, delete | Branch slug, see [Branch Scoping](#branch-scoping) |
 | page / per_page | integer | list, issues_list | Pagination |
 | page | integer | stats | Page number (`stats` has a fixed page size, no `per_page`) |
@@ -438,7 +445,7 @@ Manage test plans. `/api/v2/{project_id}/plans`
 
 | Command | Description | Runtime-required params |
 |---------|-------------|------------------------|
-| `list` | List plans (kind, hidden, labels, search_text filters) | — |
+| `list` | List plans (kind, hidden, labels, search_text, approval_status filters) | — |
 | `get` | Get plan by ID | `plan_id` |
 | `create` | Create plan | `title` |
 | `update` | Update plan | `plan_id` |
@@ -457,6 +464,8 @@ Manage test plans. `/api/v2/{project_id}/plans`
 | as_manual | boolean | create, update | Create manual testruns |
 | labels | string[] | list | Filter by labels |
 | search_text | string | list | Text search |
+| approval_status | string | list | Aggregate review status: `none`, `approved`, `requested`, `rejected`. Requires the approvals feature |
+| approval_user | integer \| string | list | User id: items with a review requested from this user, or approved/rejected by this user |
 | test_ids | string[] | create, update | Test IDs to include (if omitted, all tests matching the plan kind) |
 | suite_ids | string[] | create, update | Suite IDs to include (if omitted, all suites considered) |
 | tql | string | create, update | TQL filter selecting plan contents |
@@ -646,6 +655,51 @@ Manage project branches. Requires the branches feature (enterprise plan). `/api/
 
 ---
 
+## approvals
+
+Manage review approvals on tests, suites, runs, branches and plans. Requires the Enterprise plan and the project setting `approvals`; without it the API returns `403 Approvals is not available in your subscription plan`. `/api/v2/{project_id}/approvals`
+
+**Commands:**
+
+| Command | Description | Runtime-required params |
+|---------|-------------|------------------------|
+| `list` | List approvals (filter by item, by status, by reviewer). `status: requested` + `reviewer: me` lists reviews awaiting you. When filtered to a single item, `meta` includes `approval_status`, `can_request_review`, `can_review` | — |
+| `create` | Request a review on an item, or save the token owner's own review (`status_event` approve/reject) | exactly one of `test_id` / `suite_id` / `run_id` / `branch_id` / `plan_id` |
+| `update` | Approve, reject, re-request or withdraw an approval | `approval_id`, `status_event` |
+| `delete` | Dismiss an approval request (requester, reviewer or project manager only) | `approval_id` |
+
+**Parameters:**
+
+| Name | Type | Commands | Description |
+|------|------|----------|-------------|
+| approval_id | integer | update, delete | Database ID of the approval (`id` from `list`) |
+| test_id / suite_id / run_id | string | list, create | list: filter by item; create: the item to request approval on |
+| branch_id | string | list, create | Branch slug; list: filter by branch; create: the branch to request approval on |
+| plan_id | string | create | The plan to request approval on |
+| status | string | list | Reviewer row status: `requested`, `approved`, `rejected` |
+| reviewer | string | list, create | list: reviewer email, or `me` for approvals the token owner can resolve; create: single reviewer email (alternative to `reviewers`) |
+| reviewers | string[] | create | Emails of project members to request approval from. Omit for an open request any member with review permission (except the requester) can resolve |
+| status_event | string | create, update | create: `approve` / `reject` saves the token owner's own review instead of requesting one (not allowed for the item's author). update: `approve` / `reject` resolve the row, `request` re-requests it, `withdraw` takes back the token owner's own decision |
+| comment | string | create, update | Optional review comment posted to the item's comment thread |
+| page / per_page | integer | list | Pagination |
+
+**Reviews awaiting me:**
+
+```json
+{
+  "name": "approvals",
+  "arguments": {
+    "command": "list",
+    "status": "requested",
+    "reviewer": "me"
+  }
+}
+```
+
+To find items by review status instead of individual approval rows, use the `approval_status` / `approval_user` filters on `tests`, `suites`, `plans` and `runs` with `command: "list"`.
+
+---
+
 ## Common Patterns
 
 ### Branch Scoping
@@ -671,6 +725,8 @@ Omit it (or pass `main`) to operate on the main branch.
 ### API Sessions
 
 The MCP server automatically starts a Testomat.io API session before the first mutating request (`POST`, `PUT`, or `DELETE`) and sends the returned session hash as `X-Session-Hash` on subsequent mutating requests. The session is stopped when the MCP server shuts down. Read-only `GET` requests do not start or use sessions.
+
+This applies to stdio only. The HTTP transport (`https://mcp.testomat.io/mcp/<project_id>`) does not open API sessions: mutating requests go without `X-Session-Hash`, and Testomat.io records the changes under the token's default session.
 
 ### Link Parameter Structure
 

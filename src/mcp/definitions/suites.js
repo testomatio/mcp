@@ -1,5 +1,6 @@
 import { buildEntityTool } from './entity-tool.js';
 import {
+  approvalFilterParams,
   attachmentParams,
   branchParam,
   issuesLinkParams,
@@ -26,7 +27,7 @@ export const SUITES_TOOL_SPEC = {
   name: 'suites',
   summary: 'Manage suites as tree (/api/v2/{project_id}/suites)',
   commands: {
-    list: 'List suites as tree (filters: file_type, tag, labels, search_text)',
+    list: 'List suites as tree (filters: file_type, tag, labels, search_text, approval_status)',
     get: 'Get suite by ID',
     create: 'Create suite (title required)',
     update: 'Update suite by ID',
@@ -71,6 +72,7 @@ export const SUITES_TOOL_SPEC = {
         'list: filter by label slugs/titles; share: every suite carrying any of these labels is shared, in addition to suite_ids.',
     },
     search_text: { commands: ['list'], type: 'string' },
+    ...approvalFilterParams(['list']),
     ...branchParam(['list', 'get', 'create', 'update', 'delete']),
     ...paginationParams(['list', 'issues_list']),
     ...issuesSourceParam(['issues_list']),

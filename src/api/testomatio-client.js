@@ -2,9 +2,10 @@ import { HttpClient } from './http-client.js';
 import { encodePathParameter } from '../core/path-segment.js';
 
 export class TestomatioApiClient {
-  constructor({ baseUrl, projectId, token, logger }) {
+  constructor({ baseUrl, projectId, token, logger, sessions = true }) {
     this.projectId = projectId;
     this.logger = logger;
+    this.sessions = sessions;
     this.sessionHash = null;
     this.sessionPromise = null;
     this.http = new HttpClient({
@@ -60,6 +61,10 @@ export class TestomatioApiClient {
   }
 
   async mutate(method, path, options = {}) {
+    if (!this.sessions) {
+      return this.http.request(method, path, options);
+    }
+
     const runRequest = async () => {
       const sessionHash = await this.ensureSession();
       return this.http.request(method, path, {
@@ -112,6 +117,10 @@ export class TestomatioApiClient {
   }
 
   async stopSession() {
+    if (!this.sessions) {
+      return;
+    }
+
     if (this.sessionPromise) {
       try {
         await this.sessionPromise;

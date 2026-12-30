@@ -1,6 +1,7 @@
 import { RUNS_TQL_INPUT_DESCRIPTION, RUNS_TQL_REFERENCE } from './tql-reference.js';
 import { buildEntityTool } from './entity-tool.js';
 import {
+  approvalFilterParams,
   branchParam,
   issuesLinkParams,
   issuesSourceParam,
@@ -13,7 +14,7 @@ export const RUNS_TOOL_SPEC = {
   name: 'runs',
   summary: `Manage runs (/api/v2/{project_id}/runs). ${RUNS_TQL_REFERENCE}`,
   commands: {
-    list: 'List runs (tql filter, pagination)',
+    list: 'List runs (tql filter, approval_status filter, pagination)',
     get: 'Get run by ID',
     create: 'Create run (title required)',
     update: 'Update run by ID',
@@ -65,6 +66,7 @@ export const RUNS_TOOL_SPEC = {
     envs: { commands: ['create'], type: 'array', items: { type: 'string' } },
     link: linkActionParam(['create', 'update']),
     tql: { commands: ['list'], type: 'string', description: RUNS_TQL_INPUT_DESCRIPTION },
+    ...approvalFilterParams(['list']),
     ...branchParam(['list', 'get', 'create', 'update', 'delete']),
     ...paginationParams(['list', 'issues_list']),
     page: { commands: ['list', 'issues_list', 'stats'], type: 'integer', minimum: 1 },

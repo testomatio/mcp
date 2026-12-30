@@ -46,6 +46,27 @@ export function issuesSourceParam(commands) {
   return { source: { commands, type: 'string', description: 'Filter issues by source (e.g. jira)' } };
 }
 
+export const APPROVAL_STATUS_DESCRIPTION =
+  'Aggregate approval status of the items: rejected if any reviewer rejected, else approved if any approved, else requested; none = no approvals';
+export const APPROVAL_USER_DESCRIPTION =
+  'User id. With approval_status requested, approved or rejected, returns items with a review requested from this user, or approved or rejected by this user, regardless of the aggregate status';
+
+export function approvalFilterParams(commands, { statusDescription, userDescription } = {}) {
+  return {
+    approval_status: {
+      commands,
+      type: 'string',
+      enum: ['none', 'approved', 'requested', 'rejected'],
+      description: statusDescription ?? APPROVAL_STATUS_DESCRIPTION,
+    },
+    approval_user: {
+      commands,
+      type: ['integer', 'string'],
+      description: userDescription ?? APPROVAL_USER_DESCRIPTION,
+    },
+  };
+}
+
 export function issuesLinkParams(commands) {
   return {
     url: { commands, type: 'string', description: 'Issue URL to link' },

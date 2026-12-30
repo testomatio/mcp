@@ -200,6 +200,9 @@ export const handlerMethods = {
     if (spec.createMode === 'requirement') {
       return this.createRequirement(args, query);
     }
+    if (spec.createMode === 'approval') {
+      return this.createApproval(args, query);
+    }
     const payload = this[spec.payloadBuilder](args);
     return this.createWrapped(spec.resource, spec.wrapperKey, payload, query);
   },
@@ -210,6 +213,9 @@ export const handlerMethods = {
     }
     if (spec.updateMode === 'requirement') {
       return this.updateRequirement(id, args, query);
+    }
+    if (spec.updateMode === 'approval') {
+      return this.updateApproval(id, args, query);
     }
     const payload = this[spec.payloadBuilder](args);
     if (spec.updateMethod === 'patch') {

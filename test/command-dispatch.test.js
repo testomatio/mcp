@@ -126,6 +126,107 @@ describe('command dispatch', () => {
   });
 });
 
+describe('approvals', () => {
+  it('lists approvals with only the documented filters (no slim/count)', async () => {
+    const { registry, apiClient } = createRegistry();
+
+    await resultOf(registry, 'approvals', {
+      command: 'list',
+      test_id: 'be779025',
+      status: 'requested',
+      reviewer: 'me',
+      per_page: 5,
+    });
+
+    const [resource, query] = apiClient.list.mock.calls[0];
+    expect(resource).toBe('approvals');
+    expect(query).toMatchObject({ per_page: 5, test_id: 'be779025', status: 'requested', reviewer: 'me' });
+    expect(query).not.toHaveProperty('slim');
+    expect(query).not.toHaveProperty('count');
+  });
+
+  it('requests a review with a flat body and a single target', async () => {
+    const { registry, apiClient } = createRegistry();
+
+    await resultOf(registry, 'approvals', {
+      command: 'create',
+      test_id: 'be779025',
+      reviewers: ['qa@testomat.io'],
+      comment: 'Please review',
+    });
+
+    const [resource, body, query] = apiClient.create.mock.calls[0];
+    expect(resource).toBe('approvals');
+    expect(body).toMatchObject({ test_id: 'be779025', reviewers: ['qa@testomat.io'], comment: 'Please review' });
+    expect(body.command).toBeUndefined();
+    expect(query).toEqual({});
+  });
+
+  it('rejects a review request without exactly one target', async () => {
+    const { registry, apiClient } = createRegistry();
+
+    const both = await resultOf(registry, 'approvals', { command: 'create', test_id: 'a', suite_id: 'b' });
+    expect(both.error).toContain('exactly one of test_id, suite_id, run_id, branch_id, plan_id');
+
+    const none = await resultOf(registry, 'approvals', { command: 'create', reviewers: ['qa@testomat.io'] });
+    expect(none.error).toContain('exactly one');
+
+    expect(apiClient.create).not.toHaveBeenCalled();
+  });
+
+  it('resolves an approval by id with status_event', async () => {
+    const { registry, apiClient } = createRegistry();
+
+    await resultOf(registry, 'approvals', { command: 'update', approval_id: 12, status_event: 'approve', comment: 'LGTM' });
+
+    expect(apiClient.update).toHaveBeenCalledWith('approvals', 12, { status_event: 'approve', comment: 'LGTM' }, {});
+  });
+
+  it('rejects an update without status_event', async () => {
+    const { registry, apiClient } = createRegistry();
+
+    const result = await resultOf(registry, 'approvals', { command: 'update', approval_id: 12, comment: 'LGTM' });
+
+    expect(result.error).toContain('Missing required argument: status_event');
+    expect(apiClient.update).not.toHaveBeenCalled();
+  });
+
+  it('dismisses an approval by id', async () => {
+    const { registry, apiClient } = createRegistry();
+
+    await resultOf(registry, 'approvals', { command: 'delete', approval_id: 12 });
+
+    expect(apiClient.delete).toHaveBeenCalledWith('approvals', 12, {});
+  });
+});
+
+describe('approval filters', () => {
+  it('passes approval_status/approval_user to tests, suites and plans list', async () => {
+    const { registry, apiClient } = createRegistry();
+
+    for (const tool of ['tests', 'suites', 'plans']) {
+      await resultOf(registry, tool, { command: 'list', approval_status: 'requested', approval_user: 7 });
+
+      const [resource, query] = apiClient.list.mock.calls.at(-1);
+      expect(resource, tool).toBe(tool);
+      expect(query.approval_status, tool).toBe('requested');
+      expect(query.approval_user, tool).toBe(7);
+    }
+  });
+
+  it('maps approval filters to filter[approval_*] for runs list', async () => {
+    const { registry, apiClient } = createRegistry();
+
+    await resultOf(registry, 'runs', { command: 'list', approval_status: 'approved', approval_user: 7 });
+
+    const [resource, query] = apiClient.list.mock.calls[0];
+    expect(resource).toBe('runs');
+    expect(query['filter[approval_status]']).toBe('approved');
+    expect(query['filter[approval_user]']).toBe(7);
+    expect(query.approval_status).toBeUndefined();
+  });
+});
+
 describe('handler wiring', () => {
   it('exposes one handler per advertised tool', () => {
     const { registry } = createRegistry();

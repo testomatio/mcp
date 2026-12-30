@@ -1,6 +1,7 @@
 import { PLANS_TQL_INPUT_DESCRIPTION, PLANS_TQL_REFERENCE } from './tql-reference.js';
 import { buildEntityTool } from './entity-tool.js';
 import {
+  approvalFilterParams,
   idArrayParam,
   issuesLinkParams,
   issuesSourceParam,
@@ -13,7 +14,7 @@ export const PLANS_TOOL_SPEC = {
   name: 'plans',
   summary: `Manage test plans (/api/v2/{project_id}/plans). ${PLANS_TQL_REFERENCE}`,
   commands: {
-    list: 'List plans (kind, hidden, labels, search_text filters)',
+    list: 'List plans (kind, hidden, labels, search_text, approval_status filters)',
     get: 'Get plan by ID',
     create: 'Create plan (title required; select tests via test_ids/suite_ids/tql)',
     update: 'Update plan by ID',
@@ -36,6 +37,7 @@ export const PLANS_TOOL_SPEC = {
     as_manual: { commands: ['create', 'update'], type: 'boolean' },
     labels: { commands: ['list'], type: 'array', items: { type: 'string' } },
     search_text: { commands: ['list'], type: 'string' },
+    ...approvalFilterParams(['list']),
     tql: {
       commands: ['create', 'update'],
       type: 'string',

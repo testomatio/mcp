@@ -111,4 +111,13 @@ export const ENTITY_CRUD_CONFIGS = [
     createMode: 'wrapped',
     updateMode: 'wrapped',
   },
+  {
+    toolPrefix: 'approvals',
+    resource: 'approvals',
+    idArg: 'approval_id',
+    listMethod: 'listApprovals',
+    payloadBuilder: 'buildApprovalCreatePayload',
+    createMode: 'approval',
+    updateMode: 'approval',
+  },
 ];

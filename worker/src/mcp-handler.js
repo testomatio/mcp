@@ -59,6 +59,7 @@ export class McpHandler extends WorkerEntrypoint {
       logger: createLogger(this.env.LOG_LEVEL || 'info'),
       version: pkg.version,
       jsonSchemaValidator: new CfWorkerJsonSchemaValidator(),
+      sessions: false,
     });
 
     const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
