@@ -103,6 +103,8 @@ export const payloadMethods = {
     state,
     sync,
     link,
+    examples_headers: examplesHeaders,
+    examples,
   } = {}) {
     return {
       title,
@@ -115,6 +117,8 @@ export const payloadMethods = {
       state,
       sync,
       link,
+      examples_headers: examplesHeaders,
+      examples,
     };
   },
 

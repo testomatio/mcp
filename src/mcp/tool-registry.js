@@ -7,6 +7,7 @@ import { TQL_FULL_REFERENCE } from './definitions/tql-reference.js';
 import { handlerMethods } from './registry/handlers.js';
 import { attachmentMethods } from './registry/attachments.js';
 import { bulkMethods } from './registry/bulk-upsert.js';
+import { exampleMethods } from './registry/examples.js';
 import { issueMethods } from './registry/issues.js';
 import { listingMethods } from './registry/listings.js';
 import { payloadMethods } from './registry/payloads.js';
@@ -78,6 +79,7 @@ export class ToolRegistry {
     this.registerGlobalHandlers(ops);
     this.registerShareHandlers(ops);
     this.registerBulkHandlers(ops);
+    this.registerExampleHandlers(ops);
     for (const registerHandlers of this.handlerRegistrars) {
       registerHandlers.call(this, ops);
     }
@@ -143,5 +145,6 @@ Object.assign(
   issueMethods,
   payloadMethods,
   shareMethods,
-  bulkMethods
+  bulkMethods,
+  exampleMethods
 );

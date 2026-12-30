@@ -4,6 +4,7 @@ const ATTACHMENT_COMMANDS = ['attachments_list', 'attachments_upload', 'attachme
 
 export const ENTITY_COMMANDS = {
   tests: [...CRUD_COMMANDS, 'bulk_upsert', 'share', 'unshare', ...ISSUE_COMMANDS, ...ATTACHMENT_COMMANDS],
+  examples: [...CRUD_COMMANDS, 'clear'],
   suites: [...CRUD_COMMANDS, 'share', 'unshare', ...ISSUE_COMMANDS, ...ATTACHMENT_COMMANDS],
   runs: [...CRUD_COMMANDS, 'stats', ...ISSUE_COMMANDS],
   testruns: [...CRUD_COMMANDS, ...ISSUE_COMMANDS, ...ATTACHMENT_COMMANDS],
