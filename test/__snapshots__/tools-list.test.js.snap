@@ -308,12 +308,12 @@ exports[`tools/list > returns the full tool catalog 1`] = `
       "name": "tests",
     },
     {
-      "description": "Manage example rows of a parametrized test (/api/v2/{project_id}/tests/{test_id}/examples). Each row has \`data\`: parameter values positional to the test parameter headers (\`examples_headers\`, read them with tests get + with_examples, change them with tests update). Rows of BDD (Gherkin) projects are read-only: they are managed via the Examples table in the test description. With \`branch\`, changing rows of a main-only test first copies the test with its rows into the branch; the copied rows get new IDs, so use the IDs returned within the branch afterwards. CLI-style: pass "command" plus the params it needs; each param description lists the commands it applies to.",
+      "description": "Manage example rows of a parametrized test (/api/v2/{project_id}/tests/{test_id}/examples); row \`data\` values are positional to the test \`examples_headers\`. CLI-style: pass "command" plus the params it needs; each param description lists the commands it applies to.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "branch": {
-            "description": "(list|get|create|update|delete|clear) Branch slug to scope the request to (omit or main for the main branch). For tests and suites, a branch-local record is used when it exists, falling back to main; updating/deleting a main-only record forks an isolated copy into the branch. Runs are tagged with the branch (only reachable with the same branch afterwards). Requires the branches feature.",
+            "description": "(list|get|create|update|delete|clear) Branch slug; omit or pass "main" for main. The first change to a main-only test copies its rows into the branch with new IDs: use those IDs afterwards. Requires the branches feature.",
             "type": "string",
           },
           "command": {
@@ -329,11 +329,11 @@ exports[`tools/list > returns the full tool catalog 1`] = `
             "type": "string",
           },
           "count": {
-            "description": "(list) Return only metadata with total counts instead of the entity list. Pair with group_by for an aggregated breakdown.",
+            "description": "(list) Return only metadata with the total count instead of the rows",
             "type": "boolean",
           },
           "data": {
-            "description": "(create|update) Parameter values of the row in the order of the test parameter headers; must not have more values than headers. Replaces the whole row on update, so pass all values, not only changed ones. To leave a parameter empty, pass "" at its position: omitting a value shifts the following values to the wrong parameters.",
+            "description": "(create|update) Parameter values in the order of \`examples_headers\` (read them with tests get + with_examples, change with tests update); not more values than headers. Replaces the whole row on update, so pass all values; pass "" for an empty one. Not allowed in BDD (Gherkin) projects: edit the Examples table in the test description",
             "items": {
               "type": "string",
             },
@@ -349,10 +349,6 @@ exports[`tools/list > returns the full tool catalog 1`] = `
               "type": "string",
             },
             "type": "array",
-          },
-          "group_by": {
-            "description": "(list) Aggregate counts by this field, e.g. status, state, priority, created_by (use with count=true). The backend validates supported fields per resource. For created_by, counts are keyed by user email, not ID.",
-            "type": "string",
           },
           "page": {
             "description": "(list)",

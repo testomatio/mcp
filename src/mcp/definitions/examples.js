@@ -3,8 +3,9 @@ import { branchParam, paginationParams } from './params.js';
 
 export const EXAMPLES_TOOL_SPEC = {
   name: 'examples',
+  countGroupBy: false,
   summary:
-    'Manage example rows of a parametrized test (/api/v2/{project_id}/tests/{test_id}/examples). Each row has `data`: parameter values positional to the test parameter headers (`examples_headers`, read them with tests get + with_examples, change them with tests update). Rows of BDD (Gherkin) projects are read-only: they are managed via the Examples table in the test description. With `branch`, changing rows of a main-only test first copies the test with its rows into the branch; the copied rows get new IDs, so use the IDs returned within the branch afterwards.',
+    'Manage example rows of a parametrized test (/api/v2/{project_id}/tests/{test_id}/examples); row `data` values are positional to the test `examples_headers`.',
   commands: {
     list: 'List example rows of a test',
     get: 'Get example row by ID',
@@ -34,10 +35,19 @@ export const EXAMPLES_TOOL_SPEC = {
       type: 'array',
       items: { type: 'string' },
       description:
-        'Parameter values of the row in the order of the test parameter headers; must not have more values than headers. Replaces the whole row on update, so pass all values, not only changed ones. To leave a parameter empty, pass "" at its position: omitting a value shifts the following values to the wrong parameters.',
+        'Parameter values in the order of `examples_headers` (read them with tests get + with_examples, change with tests update); not more values than headers. Replaces the whole row on update, so pass all values; pass "" for an empty one. Not allowed in BDD (Gherkin) projects: edit the Examples table in the test description',
     },
-    ...branchParam(['list', 'get', 'create', 'update', 'delete', 'clear']),
+    branch: {
+      ...branchParam(['list', 'get', 'create', 'update', 'delete', 'clear']).branch,
+      description:
+        'Branch slug; omit or pass "main" for main. The first change to a main-only test copies its rows into the branch with new IDs: use those IDs afterwards. Requires the branches feature.',
+    },
     ...paginationParams(['list']),
+    count: {
+      commands: ['list'],
+      type: 'boolean',
+      description: 'Return only metadata with the total count instead of the rows',
+    },
   },
 };
 
